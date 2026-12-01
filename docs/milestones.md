@@ -33,12 +33,12 @@ In this milestone, we make the scanner. The scanner finds the largest files and 
 
 **Tasks:**
 
-- [ ] Make a scanner in the `core` crate. The scanner sends progress events while it runs.
-- [ ] Measure the space that each file really uses on the disk.
-- [ ] Count each hard-linked file one time only.
-- [ ] Do not follow symbolic links. Stay on one volume, unless the user selects more volumes.
-- [ ] Let the user stop a scan.
-- [ ] Record each path that the scanner cannot read. Show these paths at the end of the scan.
+- [x] Make a scanner in the `core` crate. The scanner sends progress events while it runs.
+- [x] Measure the space that each file really uses on the disk.
+- [x] Count each hard-linked file one time only.
+- [x] Do not follow symbolic links. Stay on one volume, unless the user selects more volumes.
+- [x] Let the user stop a scan.
+- [x] Record each path that the scanner cannot read. Show these paths at the end of the scan.
 - [ ] Make a `cli` command that shows the largest files and folders.
 
 **The milestone is complete when:**
