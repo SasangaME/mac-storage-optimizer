@@ -3,5 +3,12 @@
 version = 4
 
 [[package]]
-name = "mac-storage-optimizer"
+name = "mso-cli"
+version = "0.1.0"
+dependencies = [
+ "mso-core",
+]
+
+[[package]]
+name = "mso-core"
 version = "0.1.0"

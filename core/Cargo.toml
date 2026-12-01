@@ -1,0 +1,10 @@
+[package]
+# `core` is a built-in Rust crate, so the package is named `mso-core`.
+# Import it as `mso_core`.
+name = "mso-core"
+description = "Scanner, index, classifier, and cleaner for Mac Storage Optimizer."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
