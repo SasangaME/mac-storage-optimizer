@@ -1,7 +1,5 @@
 # Mac Storage Optimizer — Milestones
 
-> This document uses ASD-STE100 Simplified Technical English. Sentences are short, use the active voice, and give one idea each.
-
 ## 1. How to use this document
 
 The requirement IDs (FR-x and NFR-x) refer to [requirements.md](requirements.md). The crate names (`core`, `cli`, and `app`) refer to [architecture.md](architecture.md).

@@ -1,7 +1,5 @@
 # Mac Storage Optimizer
 
-> This document uses ASD-STE100 Simplified Technical English. Sentences are short, use the active voice, and give one idea each.
-
 Mac Storage Optimizer is a desktop app for macOS. It finds large and unwanted files on the disk. It then helps the user remove these files safely. We write the app in Rust.
 
 ![Main window mockup](docs/images/ui-mockup.svg)

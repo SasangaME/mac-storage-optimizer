@@ -1,7 +1,5 @@
 # Mac Storage Optimizer — Architecture
 
-> This document uses ASD-STE100 Simplified Technical English. Sentences are short, use the active voice, and give one idea each.
-
 ## 1. Purpose
 
 This document tells how we make the app. It gives the crates, the modules, the data flow, and the safety rules. The requirement IDs (FR-x and NFR-x) refer to [requirements.md](requirements.md). The milestone IDs (M1 to M8) refer to [milestones.md](milestones.md).

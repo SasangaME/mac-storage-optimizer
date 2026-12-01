@@ -1,7 +1,5 @@
 # Mac Storage Optimizer — Benchmarks
 
-> This document uses ASD-STE100 Simplified Technical English. Sentences are short, use the active voice, and give one idea each.
-
 ## 1. About this document
 
 This document gives the speed and the memory of the scanner. It compares these values with two requirements in [requirements.md](requirements.md):
