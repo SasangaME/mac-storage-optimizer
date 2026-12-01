@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="900" viewBox="0 0 1280 900" role="img" aria-labelledby="title desc" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif">
+<title id="title">Mac Storage Optimizer — architecture diagram</title>
+<desc id="desc">Four layers. Top: the app and cli front ends. Middle: the optional ai crate, which connects to one of two LLM backends, anthropic-api or claude-code. Below: the core crate, with a read-only API and one write path through the cleaner. Bottom: macOS resources. The ai crate uses only the read-only API and has no access to the cleaner.</desc>
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+  <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#059669"/></marker>
+  <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+  <marker id="arrowPurple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+  <filter id="shadow" x="-5%" y="-10%" width="110%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#1e1b4b" flood-opacity="0.10"/></filter>
+  <style>
+    .layer { stroke-width: 1.5; filter: url(#shadow); }
+    .chip { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1; }
+    .h1 { font-size: 24px; font-weight: 700; fill: #0f172a; }
+    .h2 { font-size: 16px; font-weight: 700; fill: #0f172a; }
+    .h3 { font-size: 14px; font-weight: 600; fill: #0f172a; }
+    .t { font-size: 13px; fill: #334155; }
+    .s { font-size: 12px; fill: #64748b; }
+    .mono { font-family: 'SF Mono', Menlo, Consolas, monospace; }
+    .lbl { font-size: 12px; fill: #475569; }
+  </style>
+</defs>
+
+<rect width="1280" height="900" fill="#f8fafc"/>
+
+<!-- Title and legend -->
+<text x="40" y="44" class="h1">Mac Storage Optimizer — Architecture</text>
+<g transform="translate(760,30)">
+  <line x1="0" y1="10" x2="34" y2="10" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="42" y="14" class="lbl">uses</text>
+  <line x1="90" y1="10" x2="124" y2="10" stroke="#059669" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <text x="132" y="14" class="lbl">read only</text>
+  <line x1="210" y1="10" x2="244" y2="10" stroke="#dc2626" stroke-width="2" marker-end="url(#arrowRed)"/>
+  <text x="252" y="14" class="lbl">changes the disk</text>
+  <line x1="370" y1="10" x2="404" y2="10" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="412" y="14" class="lbl">no access</text>
+</g>
+
+<!-- ===== Row A: front ends ===== -->
+<rect x="40" y="70" width="90" height="110" rx="14" fill="#e0f2fe" stroke="#0284c7" class="layer"/>
+<text x="85" y="108" text-anchor="middle" class="h2 mono">cli</text>
+<text x="85" y="130" text-anchor="middle" class="s">Terminal</text>
+<text x="85" y="148" text-anchor="middle" class="s">M1–M4</text>
+
+<rect x="150" y="70" width="610" height="110" rx="14" fill="#e0f2fe" stroke="#0284c7" class="layer"/>
+<text x="170" y="98" class="h2"><tspan class="mono">app</tspan> — Desktop GUI (M5)</text>
+<text x="740" y="98" text-anchor="end" class="s">Tauri, egui, or iced (not decided)</text>
+<g class="t">
+  <rect x="170" y="116" width="104" height="44" rx="8" class="chip"/><text x="222" y="143" text-anchor="middle">Review list</text>
+  <rect x="284" y="116" width="104" height="44" rx="8" class="chip"/><text x="336" y="143" text-anchor="middle">Treemap</text>
+  <rect x="398" y="116" width="104" height="44" rx="8" class="chip"/><text x="450" y="143" text-anchor="middle">Agent card</text>
+  <rect x="512" y="116" width="114" height="44" rx="8" class="chip"/><text x="569" y="143" text-anchor="middle">Action bar</text>
+  <rect x="636" y="116" width="104" height="44" rx="8" class="chip"/><text x="688" y="143" text-anchor="middle">Settings</text>
+</g>
+
+<!-- ===== Row B: AI layer ===== -->
+<rect x="150" y="240" width="610" height="210" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-dasharray="7 5" class="layer"/>
+<text x="170" y="268" class="h2"><tspan class="mono">ai</tspan> — AI layer (M6–M7)</text>
+<text x="740" y="268" text-anchor="end" class="s">Optional · off by default (FR-68)</text>
+<g class="t">
+  <rect x="170" y="288" width="133" height="44" rx="8" class="chip" stroke="#7c3aed" stroke-width="1.5"/><text x="236" y="315" text-anchor="middle" class="mono">backend</text>
+  <rect x="313" y="288" width="133" height="44" rx="8" class="chip"/><text x="379" y="315" text-anchor="middle" class="mono">redact</text>
+  <rect x="456" y="288" width="133" height="44" rx="8" class="chip"/><text x="522" y="315" text-anchor="middle" class="mono">explain</text>
+  <rect x="599" y="288" width="141" height="44" rx="8" class="chip"/><text x="669" y="315" text-anchor="middle" class="mono">search</text>
+  <rect x="170" y="342" width="133" height="44" rx="8" class="chip"/><text x="236" y="369" text-anchor="middle" class="mono">labels</text>
+  <rect x="313" y="342" width="133" height="44" rx="8" class="chip" stroke="#059669" stroke-width="1.5"/><text x="379" y="369" text-anchor="middle" class="mono">tools</text>
+  <rect x="456" y="342" width="133" height="44" rx="8" class="chip"/><text x="522" y="369" text-anchor="middle" class="mono">agent</text>
+  <rect x="599" y="342" width="141" height="44" rx="8" class="chip"/><text x="669" y="369" text-anchor="middle" class="mono">budget</text>
+</g>
+<text x="170" y="414" class="s">Sends file data only, never file contents. Hides the user name in paths (NFR-5).</text>
+<text x="170" y="432" class="s">Treats file names as data that it cannot trust (NFR-9).</text>
+
+<!-- LLM backends -->
+<rect x="820" y="240" width="420" height="210" rx="14" fill="#ffffff" stroke="#a78bfa" class="layer"/>
+<text x="840" y="268" class="h2">LLM backend</text>
+<text x="1220" y="268" text-anchor="end" class="s mono">settings: ai.backend</text>
+
+<rect x="840" y="284" width="380" height="72" rx="10" fill="#faf5ff" stroke="#c4b5fd"/>
+<text x="856" y="308" class="h3 mono">anthropic-api</text>
+<text x="856" y="327" class="t">HTTPS → Claude Messages API · app runs the agent loop</text>
+<text x="856" y="345" class="s">API key in macOS keychain (FR-69) · model: claude-opus-5-5</text>
+
+<rect x="840" y="366" width="380" height="72" rx="10" fill="#faf5ff" stroke="#c4b5fd"/>
+<text x="856" y="390" class="h3 mono">claude-code</text>
+<text x="856" y="409" class="t"><tspan class="mono">claude -p</tspan> · JSON stream · login of the user</text>
+<text x="856" y="427" class="s">Built-in tools off · tools via local MCP (127.0.0.1, one-time token)</text>
+
+<line x1="760" y1="320" x2="836" y2="320" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrowPurple)"/>
+<line x1="760" y1="402" x2="836" y2="402" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrowPurple)"/>
+<text x="798" y="312" text-anchor="middle" class="lbl">or</text>
+
+<!-- ===== Row C: core ===== -->
+<rect x="40" y="510" width="720" height="220" rx="14" fill="#f1f5f9" stroke="#475569" class="layer"/>
+<text x="60" y="538" class="h2"><tspan class="mono">core</tspan> — library (M1–M4)</text>
+<text x="398" y="538" class="s">No UI code, no AI code (NFR-7)</text>
+
+<rect x="60" y="552" width="460" height="164" rx="10" fill="#ecfdf5" stroke="#059669"/>
+<text x="76" y="574" class="h3" fill="#047857">Read-only API</text>
+<g class="t">
+  <rect x="76" y="588" width="138" height="44" rx="8" class="chip"/><text x="145" y="615" text-anchor="middle" class="mono">scanner</text>
+  <rect x="222" y="588" width="138" height="44" rx="8" class="chip"/><text x="291" y="615" text-anchor="middle" class="mono">index</text>
+  <rect x="368" y="588" width="138" height="44" rx="8" class="chip"/><text x="437" y="615" text-anchor="middle" class="mono">classifier</text>
+  <rect x="76" y="642" width="138" height="44" rx="8" class="chip"/><text x="145" y="669" text-anchor="middle" class="mono">duplicates</text>
+  <rect x="222" y="642" width="138" height="44" rx="8" class="chip"/><text x="291" y="669" text-anchor="middle" class="mono">permissions</text>
+  <rect x="368" y="642" width="138" height="44" rx="8" class="chip"/><text x="437" y="669" text-anchor="middle" class="mono">settings</text>
+</g>
+<text x="76" y="706" class="s">Thread pool · progress events · cancel token (NFR-3)</text>
+
+<rect x="540" y="552" width="200" height="164" rx="10" fill="#fef2f2" stroke="#dc2626"/>
+<text x="556" y="574" class="h3" fill="#b91c1c">Only write path</text>
+<g class="t">
+  <rect x="556" y="588" width="168" height="44" rx="8" class="chip" stroke="#dc2626" stroke-width="1.5"/><text x="640" y="615" text-anchor="middle" class="mono">cleaner</text>
+  <rect x="556" y="642" width="168" height="44" rx="8" class="chip"/><text x="640" y="669" text-anchor="middle" class="mono">protected</text>
+</g>
+<text x="556" y="706" class="s">Applies protected paths itself</text>
+
+<!-- Cleaner steps -->
+<rect x="820" y="510" width="420" height="220" rx="14" fill="#ffffff" stroke="#fca5a5" class="layer"/>
+<text x="840" y="538" class="h2">Removal steps in the cleaner</text>
+<g class="t">
+  <text x="840" y="568">1. Refuse each protected path (FR-33)</text>
+  <text x="840" y="592">2. Examine the user confirmation (FR-32)</text>
+  <text x="840" y="616">3. Dry Run: return the result and stop (FR-34)</text>
+  <text x="840" y="640">4. Move to Trash, or remove permanently (FR-30, FR-31)</text>
+  <text x="840" y="664">5. Write the removal log (FR-35)</text>
+  <text x="840" y="688">6. Report space and failures (FR-36)</text>
+</g>
+<line x1="724" y1="610" x2="816" y2="610" stroke="#dc2626" stroke-width="2" marker-end="url(#arrowRed)"/>
+
+<!-- ===== Row D: macOS ===== -->
+<rect x="40" y="790" width="1200" height="80" rx="14" fill="#fff7ed" stroke="#ea580c" class="layer"/>
+<text x="60" y="818" class="h2">macOS</text>
+<g class="t">
+  <rect x="140" y="802" width="150" height="56" rx="8" class="chip"/><text x="215" y="826" text-anchor="middle">APFS volumes</text><text x="215" y="845" text-anchor="middle" class="s">files and folders</text>
+  <rect x="302" y="802" width="150" height="56" rx="8" class="chip"/><text x="377" y="826" text-anchor="middle">Full Disk Access</text><text x="377" y="845" text-anchor="middle" class="s">privacy settings</text>
+  <rect x="540" y="802" width="200" height="56" rx="8" class="chip" stroke="#dc2626"/><text x="640" y="826" text-anchor="middle">Trash</text><text x="640" y="845" text-anchor="middle" class="s">default removal (NFR-1)</text>
+  <rect x="820" y="802" width="130" height="56" rx="8" class="chip"/><text x="885" y="826" text-anchor="middle">Keychain</text><text x="885" y="845" text-anchor="middle" class="s">API key</text>
+  <rect x="960" y="802" width="270" height="56" rx="8" class="chip"/><text x="1095" y="826" text-anchor="middle" class="mono" font-size="12">~/Library/Application Support/</text><text x="1095" y="845" text-anchor="middle" class="s mono">settings.toml · removals.jsonl</text>
+</g>
+
+<!-- ===== Arrows between layers ===== -->
+<!-- cli -> core -->
+<line x1="70" y1="180" x2="70" y2="506" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<!-- app -> core (through the left lane) -->
+<path d="M150,168 H112 V506" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="91" y="380" text-anchor="middle" class="lbl" transform="rotate(-90 91 380)">public API + progress events</text>
+<!-- app -> ai -->
+<line x1="455" y1="180" x2="455" y2="236" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="465" y="214" class="lbl">AI on</text>
+<!-- ai tools -> core read-only -->
+<line x1="379" y1="450" x2="379" y2="548" stroke="#059669" stroke-width="2" marker-end="url(#arrowGreen)"/>
+<text x="389" y="490" class="lbl" fill="#047857">read-only queries</text>
+<text x="389" y="506" class="lbl" fill="#047857">(FR-64, FR-67)</text>
+<!-- ai -X- cleaner -->
+<line x1="640" y1="450" x2="640" y2="548" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 5"/>
+<circle cx="640" cy="496" r="11" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+<path d="M634,490 L646,502 M646,490 L634,502" stroke="#dc2626" stroke-width="2.5"/>
+<text x="658" y="490" class="lbl" fill="#b91c1c">no access</text>
+<text x="658" y="506" class="lbl" fill="#b91c1c">(FR-65)</text>
+<!-- scanner reads disk -->
+<line x1="215" y1="730" x2="215" y2="798" stroke="#059669" stroke-width="2" marker-end="url(#arrowGreen)"/>
+<text x="225" y="768" class="lbl" fill="#047857">scan</text>
+<!-- permissions check -->
+<line x1="377" y1="730" x2="377" y2="798" stroke="#059669" stroke-width="2" marker-end="url(#arrowGreen)"/>
+<text x="387" y="768" class="lbl" fill="#047857">check</text>
+<!-- cleaner writes -->
+<line x1="640" y1="730" x2="640" y2="798" stroke="#dc2626" stroke-width="2" marker-end="url(#arrowRed)"/>
+<text x="650" y="768" class="lbl" fill="#b91c1c">move / remove</text>
+</svg>
