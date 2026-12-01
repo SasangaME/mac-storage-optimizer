@@ -52,6 +52,8 @@ The `core` crate has these modules:
 
 - The scanner runs on a thread pool. It does not run on the UI thread (NFR-3).
 - The scanner reads the allocated size of each file (`st_blocks × 512`), not the logical length (FR-3).
+- On APFS, files can share blocks with clones. The scanner reads the clone ID and the private size of each file (`getattrlist`). The first file of a clone group gets the full allocated size. Each other file of the group gets only its private size. Thus the scanner counts the shared data one time (FR-3).
+- A clone that the user changed after the copy gets a new clone ID. The scanner then counts the shared data of this clone again. Thus the total can be too large, but it is never too small. In a home folder with 1 million files, we measured no shared data in changed clones.
 - The scanner records the device number and the inode number of each file. It counts a hard-linked file one time only (FR-4).
 - The scanner does not follow symbolic links. It stays on one volume, unless the user selects more volumes (FR-5).
 - The scanner sends progress events on a channel. Each event gives the number of files, the total size, and the current path (FR-6).

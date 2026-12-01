@@ -20,8 +20,9 @@
 //! - **APFS clones.** On macOS, a file that can share blocks with a clone gets only its private
 //!   size: the bytes that its removal would free. The first file found with a given clone ID
 //!   also gets the shared bytes. Thus the data of a pure clone is counted one time.
-//!   Two clones that have been changed after the copy get different clone IDs. Their shared
-//!   bytes are then counted one time for each file, so the total can be a little too high.
+//!   A clone that is changed after the copy gets a new clone ID, and the original keeps the
+//!   old one. The bytes they still share are then counted one time for each file, so the
+//!   total can be too high, never too low. On a real home folder this added nothing.
 //!
 //! # What the scan does not enter
 //!
