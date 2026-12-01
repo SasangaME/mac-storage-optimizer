@@ -8,3 +8,4 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+thiserror = "2.0.21"
