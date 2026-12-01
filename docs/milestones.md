@@ -12,8 +12,8 @@ Each task and each test has a box. When you complete a task, change `- [ ]` to `
 
 Put an X in the box when a milestone is complete. A milestone is complete when all of its tasks and tests are complete.
 
-- [x] M1 — Core scanner and CLI
-- [ ] M2 — Classification
+- [x] M1 — Core scanner and CLI (complete on 2026-12-02)
+- [ ] M2 — Classification (next)
 - [ ] M3 — Safe removal
 - [ ] M4 — Permissions and settings
 - [ ] M5 — GUI
@@ -43,6 +43,19 @@ In this milestone, we make the scanner. The scanner finds the largest files and 
 
 - [x] Integration tests on temporary folders pass. The tests examine APFS clones, sparse files, hard links, symbolic links, and paths that the app cannot read.
 - [x] We scan a home folder with approximately 1 million files. We record the time and the memory. We compare the results with NFR-2 (60 seconds) and NFR-4 (500 MB). Refer to [benchmarks.md](benchmarks.md).
+
+**Results:**
+
+- The `core` crate has the scanner (`core::scanner`) and the index (`core::index`).
+- The `cli` crate has the command `mso scan`. It shows the largest files and folders, the progress, and the paths that it cannot read. Ctrl-C stops the scan.
+- The tests are in `core/tests/` and `cli/tests/`. All tests pass.
+- A scan of a home folder with 1,086,246 files takes 10.85 seconds and uses 183 MB of memory. Thus the scanner meets NFR-2 and NFR-4.
+
+**Known limits:**
+
+- A clone that the user changed after the copy can make the total too large. The total is never too small. In the home folder test, this added no space. Refer to [architecture.md](architecture.md), section 3.1.
+- No integration test examines a second volume. The test must mount a disk image. The code that stays on one volume has no automatic test.
+- We measured only with the metadata in the cache. We did not measure a cold scan.
 
 ### M2 — Classification
 
@@ -163,6 +176,7 @@ In this milestone, we prepare the app for release.
 **Tasks:**
 
 - [ ] Measure the speed and the memory of the release build again.
+- [ ] Measure a cold scan (after `sudo purge`). M1 measured only with the metadata in the cache.
 - [ ] Make sure that the app runs on macOS 13 or later, on Apple silicon and Intel Macs.
 - [ ] Add the app icon and the first-start steps.
 - [ ] Package, sign, and notarize the app.
@@ -195,4 +209,5 @@ This table shows the milestone for each requirement.
 
 - [Requirements](requirements.md)
 - [Architecture](architecture.md)
+- [Benchmarks](benchmarks.md)
 - [UI mockup](images/ui-mockup.svg)
