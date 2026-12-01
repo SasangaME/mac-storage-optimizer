@@ -1,0 +1,370 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="880" viewBox="0 0 1340 880" role="img" aria-labelledby="title desc">
+<title id="title">Mac Storage Optimizer — main window mockup (glass style, with AI assistant)</title>
+<desc id="desc">Translucent window over a colourful wallpaper. Frosted sidebar with disk usage, cleanup categories, and an AI assistant section. Main area with an AI search field, a treemap card, a Cleanup Agent card that shows the goal, live steps and the plan, a file list with risk levels and AI explanations, and a floating action bar to move selected files to Trash.</desc>
+<defs>
+<linearGradient id="wpBase" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#3b5bff"/><stop offset="0.5" stop-color="#8b3dff"/><stop offset="1" stop-color="#ff6f91"/>
+</linearGradient>
+<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="60"/></filter>
+<filter id="frost" x="0" y="0" width="100%" height="100%"><feGaussianBlur stdDeviation="28" edgeMode="duplicate"/></filter>
+<filter id="winShadow" x="-10%" y="-10%" width="120%" height="125%">
+  <feDropShadow dx="0" dy="24" stdDeviation="26" flood-color="#1e1b4b" flood-opacity="0.35"/>
+</filter>
+<filter id="cardShadow" x="-5%" y="-10%" width="110%" height="130%">
+  <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#1e1b4b" flood-opacity="0.10"/>
+</filter>
+<filter id="barShadow" x="-10%" y="-40%" width="120%" height="200%">
+  <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#1e1b4b" flood-opacity="0.22"/>
+</filter>
+<filter id="aiGlow" x="-10%" y="-10%" width="120%" height="125%">
+  <feDropShadow dx="0" dy="6" stdDeviation="12" flood-color="#7c3aed" flood-opacity="0.22"/>
+</filter>
+<linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.35" stop-color="#fff" stop-opacity="0.08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="tileSheen" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#fff" stop-opacity="0.35"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.05"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="blueBtn" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#5b8cff"/><stop offset="1" stop-color="#2f5ff0"/>
+</linearGradient>
+<linearGradient id="redBtn" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#ff6b70"/><stop offset="1" stop-color="#e5363d"/>
+</linearGradient>
+<linearGradient id="aiGrad" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#a855f7"/><stop offset="1" stop-color="#3b82f6"/>
+</linearGradient>
+<linearGradient id="aiBtn" x1="0" y1="0" x2="1" y2="0">
+  <stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#4f7cff"/>
+</linearGradient>
+<linearGradient id="aiRim" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#c084fc"/><stop offset="0.5" stop-color="#fff"/><stop offset="1" stop-color="#60a5fa"/>
+</linearGradient>
+<linearGradient id="rimLight" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#fff" stop-opacity="0.95"/><stop offset="1" stop-color="#fff" stop-opacity="0.35"/>
+</linearGradient>
+<clipPath id="win"><rect x="50" y="50" width="1240" height="780" rx="18"/></clipPath>
+<clipPath id="diskbar"><rect x="50" y="104" width="204" height="8" rx="4"/></clipPath>
+<symbol id="check" viewBox="0 0 16 16">
+  <rect width="16" height="16" rx="5" fill="url(#blueBtn)"/>
+  <path d="M4 8.2 L6.8 10.9 L12 5.2" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</symbol>
+<symbol id="uncheck" viewBox="0 0 16 16">
+  <rect x="0.6" y="0.6" width="14.8" height="14.8" rx="5" fill="#fff" fill-opacity="0.6" stroke="#94a3b8" stroke-opacity="0.8"/>
+</symbol>
+<symbol id="sparkle" viewBox="-8 -8 16 16">
+  <path d="M0 -7.5 C0.6 -3 3 -0.6 7.5 0 C3 0.6 0.6 3 0 7.5 C-0.6 3 -3 0.6 -7.5 0 C-3 -0.6 -0.6 -3 0 -7.5 Z" fill="url(#aiGrad)"/>
+</symbol>
+<symbol id="sparkleW" viewBox="-8 -8 16 16">
+  <path d="M0 -7.5 C0.6 -3 3 -0.6 7.5 0 C3 0.6 0.6 3 0 7.5 C-0.6 3 -3 0.6 -7.5 0 C-3 -0.6 -0.6 -3 0 -7.5 Z" fill="#fff"/>
+</symbol>
+<symbol id="done" viewBox="0 0 14 14">
+  <circle cx="7" cy="7" r="6.5" fill="#22c55e" fill-opacity="0.18"/>
+  <path d="M4 7.2 L6.1 9.2 L10 5" fill="none" stroke="#16a34a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</symbol>
+<symbol id="busy" viewBox="0 0 14 14">
+  <circle cx="7" cy="7" r="5.2" fill="none" stroke="#4f7cff" stroke-opacity="0.25" stroke-width="1.8"/>
+  <path d="M7 1.8 A5.2 5.2 0 0 1 12.2 7" fill="none" stroke="#4f7cff" stroke-width="1.8" stroke-linecap="round"/>
+</symbol>
+<g id="wallpaper">
+<rect width="1340" height="880" fill="url(#wpBase)"/>
+<g filter="url(#soft)"><circle cx="180" cy="760" r="300" fill="#22d3ee" fill-opacity="0.85"/><circle cx="1220" cy="120" r="260" fill="#fbbf24" fill-opacity="0.8"/><circle cx="720" cy="430" r="320" fill="#6366f1" fill-opacity="0.7"/><circle cx="1150" cy="780" r="240" fill="#f472b6" fill-opacity="0.85"/><circle cx="260" cy="140" r="220" fill="#a855f7" fill-opacity="0.8"/></g>
+</g>
+</defs>
+<g font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<use href="#wallpaper"/>
+<rect x="50" y="50" width="1240" height="780" rx="18" fill="#000" filter="url(#winShadow)"/>
+<g clip-path="url(#win)">
+<use href="#wallpaper" filter="url(#frost)"/>
+<rect x="50" y="50" width="1240" height="780" fill="#ffffff" fill-opacity="0.42"/>
+<rect x="312" y="50" width="978" height="780" fill="#f8fafc" fill-opacity="0.62"/>
+</g>
+<rect x="50.5" y="50.5" width="1239" height="779" rx="18" fill="none" stroke="url(#rimLight)" stroke-opacity="0.9"/>
+<g transform="translate(30,30)">
+<rect x="30" y="30" width="244" height="760" rx="14" fill="#fff" fill-opacity="0.22"/>
+<rect x="30" y="30" width="244" height="760" rx="14" fill="url(#sheen)"/>
+<rect x="30.5" y="30.5" width="243" height="759" rx="14" fill="none" stroke="#fff" stroke-opacity="0.85"/>
+<circle cx="50" cy="50" r="6" fill="#ff5f57"/><circle cx="70" cy="50" r="6" fill="#febc2e"/><circle cx="90" cy="50" r="6" fill="#28c840"/>
+<text x="50" y="94" font-size="13" font-weight="600" fill="#0f172a">Macintosh HD</text>
+<g clip-path="url(#diskbar)">
+<rect x="50" y="104" width="204" height="8" fill="#fff" fill-opacity="0.6"/>
+<rect x="50" y="104" width="37" height="8" fill="#4f7cff"/>
+<rect x="87" y="104" width="42" height="8" fill="#8b5cf6"/>
+<rect x="129" y="104" width="46" height="8" fill="#ec4899"/>
+<rect x="175" y="104" width="23" height="8" fill="#14b8a6"/>
+<rect x="198" y="104" width="14" height="8" fill="#f59e0b"/>
+<rect x="212" y="104" width="8" height="8" fill="#94a3b8"/>
+</g>
+<text x="50" y="132" font-size="11" fill="#475569">412 GB of 494 GB used · 82 GB free</text>
+<text x="50" y="164" font-size="10.5" font-weight="600" fill="#64748b" letter-spacing="0.6">CLEANUP</text>
+<rect x="40" y="175" width="224" height="28" rx="9" fill="#fff" fill-opacity="0.75" filter="url(#cardShadow)"/>
+<rect x="40.5" y="175.5" width="223" height="27" rx="9" fill="none" stroke="#fff" stroke-opacity="0.85"/>
+<rect x="52" y="182" width="15" height="15" rx="4.5" fill="#3b6cf6"/>
+<rect x="52" y="182" width="15" height="15" rx="4.5" fill="url(#tileSheen)"/>
+<text x="76" y="194" font-size="13" fill="#0f172a" font-weight="600">Large Files</text>
+<text x="252" y="194" font-size="12" fill="#475569" text-anchor="end">128.4 GB</text>
+<rect x="52" y="212" width="15" height="15" rx="4.5" fill="#64748b"/>
+<rect x="52" y="212" width="15" height="15" rx="4.5" fill="url(#tileSheen)"/>
+<text x="76" y="224" font-size="13" fill="#0f172a">Old Files</text>
+<text x="252" y="224" font-size="12" fill="#475569" text-anchor="end">64.2 GB</text>
+<rect x="52" y="242" width="15" height="15" rx="4.5" fill="#0ea5e9"/>
+<rect x="52" y="242" width="15" height="15" rx="4.5" fill="url(#tileSheen)"/>
+<text x="76" y="254" font-size="13" fill="#0f172a">Duplicates</text>
+<text x="252" y="254" font-size="12" fill="#475569" text-anchor="end">12.8 GB</text>
+<rect x="52" y="272" width="15" height="15" rx="4.5" fill="#4f7cff"/>
+<rect x="52" y="272" width="15" height="15" rx="4.5" fill="url(#tileSheen)"/>
+<text x="76" y="284" font-size="13" fill="#0f172a">Caches</text>
+<text x="252" y="284" font-size="12" fill="#475569" text-anchor="end">9.6 GB</text>
+<rect x="52" y="302" width="15" height="15" rx="4.5" fill="#8b5cf6"/>
+<rect x="52" y="302" width="15" height="15" rx="4.5" fill="url(#tileSheen)"/>
+<text x="76" y="314" font-size="13" fill="#0f172a">Developer Files</text>
+<text x="252" y="314" font-size="12" fill="#475569" text-anchor="end">41.3 GB</text>
+<rect x="52" y="332" width="15" height="15" rx="4.5" fill="#f59e0b"/>
+<rect x="52" y="332" width="15" height="15" rx="4.5" fill="url(#tileSheen)"/>
+<text x="76" y="344" font-size="13" fill="#0f172a">Installers</text>
+<text x="252" y="344" font-size="12" fill="#475569" text-anchor="end">22.5 GB</text>
+<rect x="52" y="362" width="15" height="15" rx="4.5" fill="#14b8a6"/>
+<rect x="52" y="362" width="15" height="15" rx="4.5" fill="url(#tileSheen)"/>
+<text x="76" y="374" font-size="13" fill="#0f172a">iOS Backups</text>
+<text x="252" y="374" font-size="12" fill="#475569" text-anchor="end">31.7 GB</text>
+<rect x="52" y="392" width="15" height="15" rx="4.5" fill="#a3a3a3"/>
+<rect x="52" y="392" width="15" height="15" rx="4.5" fill="url(#tileSheen)"/>
+<text x="76" y="404" font-size="13" fill="#0f172a">Logs</text>
+<text x="252" y="404" font-size="12" fill="#475569" text-anchor="end">1.2 GB</text>
+<rect x="52" y="422" width="15" height="15" rx="4.5" fill="#ef4444"/>
+<rect x="52" y="422" width="15" height="15" rx="4.5" fill="url(#tileSheen)"/>
+<text x="76" y="434" font-size="13" fill="#0f172a">Trash</text>
+<text x="252" y="434" font-size="12" fill="#475569" text-anchor="end">3.4 GB</text>
+<text x="50" y="472" font-size="10.5" font-weight="600" fill="#64748b" letter-spacing="0.6">ASSISTANT</text>
+<use href="#sparkle" x="51" y="485" width="17" height="17"/>
+<text x="76" y="498" font-size="13" fill="#0f172a">Cleanup Agent</text>
+<circle cx="198" cy="494" r="3" fill="#4f7cff"/>
+<text x="252" y="498" font-size="12" fill="#2f5ff0" text-anchor="end">Running</text>
+<rect x="52" y="515" width="15" height="15" rx="4.5" fill="none" stroke="#6d28d9" stroke-width="1.5"/>
+<path d="M56 521 h7 M56 525 h5" stroke="#6d28d9" stroke-width="1.4" stroke-linecap="round"/>
+<text x="76" y="527" font-size="13" fill="#0f172a">Ask about a File</text>
+<text x="50" y="570" font-size="10.5" font-weight="600" fill="#64748b" letter-spacing="0.6">HISTORY</text>
+<rect x="52" y="583" width="15" height="15" rx="4.5" fill="none" stroke="#475569" stroke-width="1.5"/>
+<text x="76" y="595" font-size="13" fill="#0f172a">Cleaning Log</text>
+<text x="252" y="595" font-size="12" fill="#475569" text-anchor="end">57.0 GB freed</text>
+<rect x="42" y="650" width="220" height="58" rx="12" fill="#fff" fill-opacity="0.6" filter="url(#cardShadow)"/>
+<rect x="42" y="650" width="220" height="58" rx="12" fill="url(#sheen)"/>
+<rect x="42.5" y="650.5" width="219" height="57" rx="12" fill="none" stroke="#fff" stroke-opacity="0.85"/>
+<use href="#sparkle" x="52" y="662" width="16" height="16"/>
+<text x="74" y="675" font-size="12.5" font-weight="600" fill="#0f172a">AI is on</text>
+<text x="74" y="693" font-size="11" fill="#475569">Sends file details only, no contents</text>
+<rect x="42" y="718" width="220" height="58" rx="12" fill="#fff" fill-opacity="0.6" filter="url(#cardShadow)"/>
+<rect x="42" y="718" width="220" height="58" rx="12" fill="url(#sheen)"/>
+<rect x="42.5" y="718.5" width="219" height="57" rx="12" fill="none" stroke="#fff" stroke-opacity="0.85"/>
+<circle cx="60" cy="739" r="5" fill="#22c55e"/><circle cx="60" cy="739" r="8.5" fill="#22c55e" fill-opacity="0.2"/>
+<text x="74" y="743" font-size="12.5" font-weight="600" fill="#0f172a">Full Disk Access granted</text>
+<text x="74" y="761" font-size="11" fill="#475569">All folders can be scanned</text>
+<text x="306" y="58" font-size="22" font-weight="700" fill="#0f172a">Large Files</text>
+<text x="306" y="80" font-size="12" fill="#475569">Files over 500 MB · 1,024,311 files scanned in 42 s · ~/</text>
+<rect x="690" y="36" width="400" height="32" rx="16" fill="#fff" fill-opacity="0.72" filter="url(#aiGlow)"/>
+<rect x="690" y="36" width="400" height="32" rx="16" fill="url(#sheen)"/>
+<rect x="690.75" y="36.75" width="398.5" height="30.5" rx="15.25" fill="none" stroke="url(#aiRim)" stroke-width="1.5"/>
+<use href="#sparkle" x="702" y="44" width="16" height="16"/>
+<text x="726" y="56.5" font-size="12.5" fill="#64748b">Ask or search: “videos over 1 GB I didn’t open since 2023”</text>
+<rect x="1100" y="36" width="136" height="32" rx="16" fill="url(#blueBtn)" filter="url(#cardShadow)"/>
+<rect x="1100" y="36" width="136" height="32" rx="16" fill="url(#tileSheen)"/>
+<rect x="1100.5" y="36.5" width="135" height="31" rx="15.5" fill="none" stroke="#fff" stroke-opacity="0.45"/>
+<path d="M1137 47.5 a6 6 0 1 0 2 4.5" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+<path d="M1134.5 45.2 l3.2 2.3 l-2.6 2.9" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1178" y="57" font-size="13" font-weight="600" fill="#fff" text-anchor="middle">Rescan</text>
+<rect x="296" y="98" width="594" height="232" rx="16" fill="#fff" fill-opacity="0.5" filter="url(#cardShadow)"/>
+<rect x="296" y="98" width="594" height="232" rx="16" fill="url(#sheen)"/>
+<rect x="296.5" y="98.5" width="593" height="231" rx="16" fill="none" stroke="#fff" stroke-opacity="0.85"/>
+<text x="314" y="122" font-size="10.5" font-weight="600" fill="#64748b" letter-spacing="0.6">SPACE BY FOLDER</text>
+<g transform="translate(310,134)">
+<rect x="0" y="0" width="214" height="90" rx="10" fill="#8b5cf6" fill-opacity="0.88"/>
+<rect x="0" y="0" width="214" height="90" rx="10" fill="url(#tileSheen)"/>
+<rect x="0.5" y="0.5" width="213" height="89" rx="9.5" fill="none" stroke="#fff" stroke-opacity="0.4"/>
+<text x="10" y="20" font-size="12" font-weight="600" fill="#fff">~/Library/Developer</text>
+<text x="10" y="36" font-size="11" fill="#fff" fill-opacity="0.88">52.1 GB · Xcode</text>
+<rect x="0" y="93" width="105" height="91" rx="10" fill="#4f7cff" fill-opacity="0.88"/>
+<rect x="0" y="93" width="105" height="91" rx="10" fill="url(#tileSheen)"/>
+<rect x="0.5" y="93.5" width="104" height="90" rx="9.5" fill="none" stroke="#fff" stroke-opacity="0.4"/>
+<text x="10" y="113" font-size="12" font-weight="600" fill="#fff">Caches</text>
+<text x="10" y="129" font-size="11" fill="#fff" fill-opacity="0.88">9.6 GB</text>
+<rect x="108" y="93" width="106" height="91" rx="10" fill="#14b8a6" fill-opacity="0.88"/>
+<rect x="108" y="93" width="106" height="91" rx="10" fill="url(#tileSheen)"/>
+<rect x="108.5" y="93.5" width="105" height="90" rx="9.5" fill="none" stroke="#fff" stroke-opacity="0.4"/>
+<text x="118" y="113" font-size="12" font-weight="600" fill="#fff">iOS Backups</text>
+<text x="118" y="129" font-size="11" fill="#fff" fill-opacity="0.88">31.7 GB</text>
+<rect x="217" y="0" width="134" height="184" rx="10" fill="#ec4899" fill-opacity="0.88"/>
+<rect x="217" y="0" width="134" height="184" rx="10" fill="url(#tileSheen)"/>
+<rect x="217.5" y="0.5" width="133" height="183" rx="9.5" fill="none" stroke="#fff" stroke-opacity="0.4"/>
+<text x="227" y="20" font-size="12" font-weight="600" fill="#fff">~/Movies</text>
+<text x="227" y="36" font-size="11" fill="#fff" fill-opacity="0.88">98.4 GB</text>
+<rect x="354" y="0" width="114" height="90" rx="10" fill="#f59e0b" fill-opacity="0.88"/>
+<rect x="354" y="0" width="114" height="90" rx="10" fill="url(#tileSheen)"/>
+<rect x="354.5" y="0.5" width="113" height="89" rx="9.5" fill="none" stroke="#fff" stroke-opacity="0.4"/>
+<text x="364" y="20" font-size="12" font-weight="600" fill="#fff">~/Downloads</text>
+<text x="364" y="36" font-size="11" fill="#fff" fill-opacity="0.88">38.2 GB</text>
+<rect x="354" y="93" width="114" height="91" rx="10" fill="#64748b" fill-opacity="0.88"/>
+<rect x="354" y="93" width="114" height="91" rx="10" fill="url(#tileSheen)"/>
+<rect x="354.5" y="93.5" width="113" height="90" rx="9.5" fill="none" stroke="#fff" stroke-opacity="0.4"/>
+<text x="364" y="113" font-size="12" font-weight="600" fill="#fff">~/Documents</text>
+<text x="364" y="129" font-size="11" fill="#fff" fill-opacity="0.88">29.5 GB</text>
+<rect x="471" y="0" width="95" height="126" rx="10" fill="#a78bfa" fill-opacity="0.88"/>
+<rect x="471" y="0" width="95" height="126" rx="10" fill="url(#tileSheen)"/>
+<rect x="471.5" y="0.5" width="94" height="125" rx="9.5" fill="none" stroke="#fff" stroke-opacity="0.4"/>
+<text x="481" y="20" font-size="12" font-weight="600" fill="#fff">~/Projects</text>
+<text x="481" y="36" font-size="11" fill="#fff" fill-opacity="0.88">24.0 GB</text>
+<rect x="471" y="129" width="95" height="55" rx="10" fill="#cbd5e1" fill-opacity="0.88"/>
+<rect x="471" y="129" width="95" height="55" rx="10" fill="url(#tileSheen)"/>
+<rect x="471.5" y="129.5" width="94" height="54" rx="9.5" fill="none" stroke="#fff" stroke-opacity="0.4"/>
+<text x="481" y="149" font-size="12" font-weight="600" fill="#1e293b">Other</text>
+<text x="481" y="165" font-size="11" fill="#334155" fill-opacity="0.88">12.3 GB</text>
+</g>
+<rect x="900" y="98" width="346" height="232" rx="16" fill="#fff" fill-opacity="0.62" filter="url(#aiGlow)"/>
+<rect x="900" y="98" width="346" height="232" rx="16" fill="url(#sheen)"/>
+<rect x="900.5" y="98.5" width="345" height="231" rx="16" fill="none" stroke="url(#aiRim)" stroke-opacity="1"/>
+<use href="#sparkle" x="914" y="111" width="18" height="18"/>
+<text x="938" y="125" font-size="14" font-weight="700" fill="#0f172a">Cleanup Agent</text>
+<rect x="1114" y="110" width="76" height="20" rx="10" fill="#4f7cff" fill-opacity="0.14"/>
+<circle cx="1126" cy="120" r="3.2" fill="#4f7cff"/><circle cx="1126" cy="120" r="6" fill="#4f7cff" fill-opacity="0.22"/>
+<text x="1136" y="124" font-size="11" font-weight="600" fill="#2f5ff0">Working</text>
+<circle cx="1216" cy="120" r="12" fill="#fff" fill-opacity="0.8" stroke="#e2e8f0"/>
+<rect x="1211.5" y="115.5" width="9" height="9" rx="2" fill="#e5363d"/>
+<rect x="914" y="140" width="318" height="34" rx="10" fill="#8b5cf6" fill-opacity="0.08" stroke="#8b5cf6" stroke-opacity="0.18"/>
+<text x="926" y="161" font-size="12" fill="#0f172a"><tspan font-weight="600" fill="#6d28d9">Goal</tspan><tspan x="962">Get back 50 GB. Do not touch Photos or ~/Work.</tspan></text>
+<use href="#done" x="918" y="190" width="14" height="14"/>
+<text x="940" y="201" font-size="11.5" fill="#475569">Examined ~/Library/Developer · 52.1 GB</text>
+<use href="#done" x="918" y="211" width="14" height="14"/>
+<text x="940" y="222" font-size="11.5" fill="#475569">Found build output in 6 projects</text>
+<use href="#done" x="918" y="232" width="14" height="14"/>
+<text x="940" y="243" font-size="11.5" fill="#475569">Found 3 duplicate videos in ~/Movies</text>
+<use href="#busy" x="918" y="253" width="14" height="14"/>
+<text x="940" y="264" font-size="11.5" fill="#2f5ff0" font-weight="600">Examining ~/Downloads…</text>
+<line x1="914" y1="280.5" x2="1232" y2="280.5" stroke="#0f172a" stroke-opacity="0.08"/>
+<text x="916" y="301" font-size="12.5" font-weight="700" fill="#0f172a">Plan so far: 14 items · 47.8 GB</text>
+<text x="916" y="318" font-size="11" fill="#475569"><tspan fill="#15803d">● 11 safe</tspan>   <tspan fill="#b45309">● 3 to review</tspan>   · 18k tokens</text>
+<rect x="1128" y="292" width="104" height="28" rx="14" fill="url(#aiBtn)" filter="url(#cardShadow)"/>
+<rect x="1128" y="292" width="104" height="28" rx="14" fill="url(#tileSheen)"/>
+<text x="1180" y="310" font-size="12.5" font-weight="600" fill="#fff" text-anchor="middle">Review Plan</text>
+<rect x="296" y="340" width="950" height="378" rx="16" fill="#fff" fill-opacity="0.55" filter="url(#cardShadow)"/>
+<rect x="296" y="340" width="950" height="378" rx="16" fill="url(#sheen)"/>
+<rect x="296.5" y="340.5" width="949" height="377" rx="16" fill="none" stroke="#fff" stroke-opacity="0.85"/>
+<use href="#uncheck" x="313" y="354" width="16" height="16"/>
+<g font-size="10.5" font-weight="600" fill="#64748b" letter-spacing="0.6"><text x="372" y="366">NAME</text><text x="700" y="366">CATEGORY</text><text x="810" y="366">RISK</text><text x="920" y="366">MODIFIED</text><text x="1210" y="366" text-anchor="end" fill="#2f5ff0">SIZE</text></g>
+<path d="M1216 361 l3.5 4 l3.5 -4" fill="none" stroke="#2f5ff0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="310" y1="376.5" x2="1232" y2="376.5" stroke="#0f172a" stroke-opacity="0.08"/>
+<rect x="304" y="381" width="934" height="42" rx="10" fill="#3b6cf6" fill-opacity="0.10"/>
+<rect x="304.5" y="381.5" width="933" height="41" rx="9.5" fill="none" stroke="#3b6cf6" stroke-opacity="0.18"/>
+<use href="#check" x="313" y="394" width="16" height="16"/>
+<rect x="342" y="390" width="18" height="23" rx="4" fill="#ec4899"/>
+<rect x="342" y="390" width="18" height="23" rx="4" fill="url(#tileSheen)"/>
+<text x="372" y="399" font-size="13" font-weight="600" fill="#0f172a">Final Cut Library.fcpbundle</text>
+<text x="372" y="415" font-size="11" fill="#475569">~/Movies</text>
+<rect x="700" y="393" width="52" height="18" rx="9" fill="#ec4899" fill-opacity="0.16"/>
+<text x="708" y="406" font-size="11" font-weight="500" fill="#be185d">Media</text>
+<rect x="810" y="393" width="62" height="18" rx="9" fill="#f59e0b" fill-opacity="0.16"/>
+<circle cx="820" cy="402" r="3" fill="#f59e0b"/>
+<text x="828" y="406" font-size="11" font-weight="500" fill="#b45309">Review</text>
+<text x="920" y="406" font-size="12.5" fill="#475569">Mar 12, 2024</text>
+<text x="1224" y="406" font-size="13" font-weight="600" fill="#0f172a" text-anchor="end">48.2 GB</text>
+<rect x="304" y="425" width="934" height="42" rx="10" fill="#3b6cf6" fill-opacity="0.10"/>
+<rect x="304.5" y="425.5" width="933" height="41" rx="9.5" fill="none" stroke="#3b6cf6" stroke-opacity="0.18"/>
+<use href="#check" x="313" y="438" width="16" height="16"/>
+<rect x="342" y="434" width="18" height="23" rx="4" fill="#14b8a6"/>
+<rect x="342" y="434" width="18" height="23" rx="4" fill="url(#tileSheen)"/>
+<text x="372" y="443" font-size="13" font-weight="600" fill="#0f172a">iPhone Backup — Nov 4, 2023</text>
+<text x="372" y="459" font-size="11" fill="#475569">~/Library/Application Support/MobileSync/Backup</text>
+<rect x="700" y="437" width="80" height="18" rx="9" fill="#14b8a6" fill-opacity="0.16"/>
+<text x="708" y="450" font-size="11" font-weight="500" fill="#0f766e">iOS Backup</text>
+<rect x="810" y="437" width="62" height="18" rx="9" fill="#f59e0b" fill-opacity="0.16"/>
+<circle cx="820" cy="446" r="3" fill="#f59e0b"/>
+<text x="828" y="450" font-size="11" font-weight="500" fill="#b45309">Review</text>
+<text x="920" y="450" font-size="12.5" fill="#475569">Nov 4, 2023</text>
+<text x="1224" y="450" font-size="13" font-weight="600" fill="#0f172a" text-anchor="end">31.7 GB</text>
+<rect x="304" y="469" width="934" height="42" rx="10" fill="#fff" fill-opacity="0.7"/>
+<rect x="304.5" y="469.5" width="933" height="41" rx="9.5" fill="none" stroke="#fff"/>
+<use href="#uncheck" x="313" y="482" width="16" height="16"/>
+<rect x="342" y="478" width="18" height="23" rx="4" fill="#8b5cf6"/>
+<rect x="342" y="478" width="18" height="23" rx="4" fill="url(#tileSheen)"/>
+<text x="372" y="487" font-size="13" font-weight="600" fill="#0f172a">DerivedData</text>
+<use href="#sparkle" x="371" y="495" width="10" height="10"/>
+<text x="385" y="503" font-size="11" fill="#6d28d9">Xcode build cache. Xcode makes it again.</text>
+<rect x="454" y="474" width="70" height="18" rx="9" fill="url(#aiBtn)"/>
+<use href="#sparkleW" x="460" y="478" width="10" height="10"/>
+<text x="474" y="487" font-size="10.5" font-weight="600" fill="#fff">Explain</text>
+<rect x="700" y="481" width="74" height="18" rx="9" fill="#8b5cf6" fill-opacity="0.16"/>
+<text x="708" y="494" font-size="11" font-weight="500" fill="#6d28d9">Developer</text>
+<rect x="810" y="481" width="50" height="18" rx="9" fill="#22c55e" fill-opacity="0.16"/>
+<circle cx="820" cy="490" r="3" fill="#22c55e"/>
+<text x="828" y="494" font-size="11" font-weight="500" fill="#15803d">Safe</text>
+<text x="920" y="494" font-size="12.5" fill="#475569">2 days ago</text>
+<text x="1224" y="494" font-size="13" font-weight="600" fill="#0f172a" text-anchor="end">18.9 GB</text>
+<rect x="304" y="513" width="934" height="42" rx="10" fill="#3b6cf6" fill-opacity="0.10"/>
+<rect x="304.5" y="513.5" width="933" height="41" rx="9.5" fill="none" stroke="#3b6cf6" stroke-opacity="0.18"/>
+<use href="#check" x="313" y="526" width="16" height="16"/>
+<rect x="342" y="522" width="18" height="23" rx="4" fill="#f59e0b"/>
+<rect x="342" y="522" width="18" height="23" rx="4" fill="url(#tileSheen)"/>
+<text x="372" y="531" font-size="13" font-weight="600" fill="#0f172a">Xcode_15.2.xip</text>
+<text x="372" y="547" font-size="11" fill="#475569">~/Downloads</text>
+<rect x="700" y="525" width="66" height="18" rx="9" fill="#f59e0b" fill-opacity="0.16"/>
+<text x="708" y="538" font-size="11" font-weight="500" fill="#b45309">Installer</text>
+<rect x="810" y="525" width="50" height="18" rx="9" fill="#22c55e" fill-opacity="0.16"/>
+<circle cx="820" cy="534" r="3" fill="#22c55e"/>
+<text x="828" y="538" font-size="11" font-weight="500" fill="#15803d">Safe</text>
+<text x="920" y="538" font-size="12.5" fill="#475569">Feb 2, 2024</text>
+<text x="1224" y="538" font-size="13" font-weight="600" fill="#0f172a" text-anchor="end">7.1 GB</text>
+<use href="#uncheck" x="313" y="570" width="16" height="16"/>
+<rect x="342" y="566" width="18" height="23" rx="4" fill="#8b5cf6"/>
+<rect x="342" y="566" width="18" height="23" rx="4" fill="url(#tileSheen)"/>
+<text x="372" y="575" font-size="13" font-weight="600" fill="#0f172a">target</text>
+<use href="#sparkle" x="371" y="583" width="10" height="10"/>
+<text x="385" y="591" font-size="11" fill="#6d28d9">Rust build output. “cargo build” makes it again.</text>
+<rect x="700" y="569" width="74" height="18" rx="9" fill="#8b5cf6" fill-opacity="0.16"/>
+<text x="708" y="582" font-size="11" font-weight="500" fill="#6d28d9">Developer</text>
+<rect x="810" y="569" width="50" height="18" rx="9" fill="#22c55e" fill-opacity="0.16"/>
+<circle cx="820" cy="578" r="3" fill="#22c55e"/>
+<text x="828" y="582" font-size="11" font-weight="500" fill="#15803d">Safe</text>
+<text x="920" y="582" font-size="12.5" fill="#475569">Last week</text>
+<text x="1224" y="582" font-size="13" font-weight="600" fill="#0f172a" text-anchor="end">6.3 GB</text>
+<rect x="304" y="601" width="934" height="42" rx="10" fill="#3b6cf6" fill-opacity="0.10"/>
+<rect x="304.5" y="601.5" width="933" height="41" rx="9.5" fill="none" stroke="#3b6cf6" stroke-opacity="0.18"/>
+<use href="#check" x="313" y="614" width="16" height="16"/>
+<rect x="342" y="610" width="18" height="23" rx="4" fill="#f59e0b"/>
+<rect x="342" y="610" width="18" height="23" rx="4" fill="url(#tileSheen)"/>
+<text x="372" y="619" font-size="13" font-weight="600" fill="#0f172a">ubuntu-22.04-desktop-amd64.iso</text>
+<text x="372" y="635" font-size="11" fill="#475569">~/Downloads</text>
+<rect x="700" y="613" width="66" height="18" rx="9" fill="#f59e0b" fill-opacity="0.16"/>
+<text x="708" y="626" font-size="11" font-weight="500" fill="#b45309">Installer</text>
+<rect x="810" y="613" width="50" height="18" rx="9" fill="#22c55e" fill-opacity="0.16"/>
+<circle cx="820" cy="622" r="3" fill="#22c55e"/>
+<text x="828" y="626" font-size="11" font-weight="500" fill="#15803d">Safe</text>
+<text x="920" y="626" font-size="12.5" fill="#475569">Jan 18, 2024</text>
+<text x="1224" y="626" font-size="13" font-weight="600" fill="#0f172a" text-anchor="end">4.7 GB</text>
+<use href="#uncheck" x="313" y="658" width="16" height="16"/>
+<rect x="342" y="654" width="18" height="23" rx="4" fill="#ec4899"/>
+<rect x="342" y="654" width="18" height="23" rx="4" fill="url(#tileSheen)"/>
+<text x="372" y="663" font-size="13" font-weight="600" fill="#0f172a">screen-recording-raw.mov</text>
+<text x="372" y="679" font-size="11" fill="#475569">~/Desktop</text>
+<rect x="700" y="657" width="52" height="18" rx="9" fill="#ec4899" fill-opacity="0.16"/>
+<text x="708" y="670" font-size="11" font-weight="500" fill="#be185d">Media</text>
+<rect x="810" y="657" width="50" height="18" rx="9" fill="#64748b" fill-opacity="0.16"/>
+<circle cx="820" cy="666" r="3" fill="#64748b"/>
+<text x="828" y="670" font-size="11" font-weight="500" fill="#334155">Keep</text>
+<text x="920" y="670" font-size="12.5" fill="#475569">Aug 9, 2024</text>
+<text x="1224" y="670" font-size="13" font-weight="600" fill="#0f172a" text-anchor="end">3.9 GB</text>
+<text x="372" y="704" font-size="12.5" font-weight="500" fill="#2f5ff0">Show 21 more large files</text>
+<rect x="440" y="730" width="670" height="54" rx="27" fill="#fff" fill-opacity="0.72" filter="url(#barShadow)"/>
+<rect x="440" y="730" width="670" height="54" rx="27" fill="url(#sheen)"/>
+<rect x="440.5" y="730.5" width="669" height="53" rx="26.5" fill="none" stroke="#fff" stroke-opacity="0.95"/>
+<text x="468" y="753" font-size="14" font-weight="700" fill="#0f172a">4 items selected · 91.7 GB</text>
+<text x="468" y="770" font-size="11.5" fill="#475569">Moved to Trash — restorable until Trash is emptied</text>
+<rect x="858" y="741" width="100" height="32" rx="16" fill="#fff" fill-opacity="0.7" filter="url(#cardShadow)"/>
+<rect x="858" y="741" width="100" height="32" rx="16" fill="url(#sheen)"/>
+<rect x="858.5" y="741.5" width="99" height="31" rx="16" fill="none" stroke="#fff" stroke-opacity="0.85"/>
+<text x="908" y="762" font-size="13" font-weight="600" fill="#0f172a" text-anchor="middle">Dry Run</text>
+<rect x="968" y="741" width="132" height="32" rx="16" fill="url(#redBtn)"/>
+<rect x="968" y="741" width="132" height="32" rx="16" fill="url(#tileSheen)"/>
+<rect x="968.5" y="741.5" width="131" height="31" rx="15.5" fill="none" stroke="#fff" stroke-opacity="0.45"/>
+<path d="M983 750 h12 M987 750 v-2 h4 v2 M984.5 750 l1 12 h7 l1 -12" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1048" y="762" font-size="13" font-weight="600" fill="#fff" text-anchor="middle">Move to Trash</text>
+</g>
+</g>
+</svg>
