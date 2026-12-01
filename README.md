@@ -47,5 +47,6 @@ The project is in early development. The documents below give the design. The co
 | [Requirements](docs/requirements.md) | The purpose, scope, requirements, and open questions. |
 | [Architecture](docs/architecture.md) | The crates, modules, data flow, LLM backends, safety rules, and tests. |
 | [Milestones](docs/milestones.md) | The work in eight milestones. Each milestone has boxes to record the progress. |
+| [Benchmarks](docs/benchmarks.md) | The speed and the memory of the scanner, compared with NFR-2 and NFR-4. |
 | [Architecture diagram](docs/images/architecture.svg) | A diagram of the layers and their connections. |
 | [UI mockup](docs/images/ui-mockup.svg) | The main window, with sample data. |

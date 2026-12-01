@@ -14,7 +14,7 @@ Each task and each test has a box. When you complete a task, change `- [ ]` to `
 
 Put an X in the box when a milestone is complete. A milestone is complete when all of its tasks and tests are complete.
 
-- [ ] M1 — Core scanner and CLI
+- [x] M1 — Core scanner and CLI
 - [ ] M2 — Classification
 - [ ] M3 — Safe removal
 - [ ] M4 — Permissions and settings
@@ -44,7 +44,7 @@ In this milestone, we make the scanner. The scanner finds the largest files and 
 **The milestone is complete when:**
 
 - [x] Integration tests on temporary folders pass. The tests examine APFS clones, sparse files, hard links, symbolic links, and paths that the app cannot read.
-- [ ] We scan a home folder with approximately 1 million files. We record the time and the memory. We compare the results with NFR-2 (60 seconds) and NFR-4 (500 MB).
+- [x] We scan a home folder with approximately 1 million files. We record the time and the memory. We compare the results with NFR-2 (60 seconds) and NFR-4 (500 MB). Refer to [benchmarks.md](benchmarks.md).
 
 ### M2 — Classification
 
