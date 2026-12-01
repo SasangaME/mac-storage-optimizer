@@ -4,3 +4,4 @@
 //! crates use it only through its public API.
 
 pub mod index;
+pub mod scanner;
