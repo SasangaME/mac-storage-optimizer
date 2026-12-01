@@ -1,47 +1,14 @@
 //! Integration tests for the scanner on temporary folders (M1).
 
+mod common;
+
 use std::fs::{self, File};
-use std::io::Write;
-use std::os::unix::fs::{PermissionsExt, symlink};
-use std::path::{Path, PathBuf};
+use std::os::unix::fs::symlink;
 use std::sync::mpsc;
 
-use mso_core::index::{EntryKind, Index};
+use common::{Locked, MIB, clone_file, is_root, run, size_of, temp, write_file};
+use mso_core::index::EntryKind;
 use mso_core::scanner::{CancelToken, ScanOptions, scan};
-
-const MIB: u64 = 1024 * 1024;
-
-fn run(root: &Path) -> mso_core::scanner::Scan {
-    scan(root, &ScanOptions::default(), &CancelToken::new(), None).unwrap()
-}
-
-/// The size the index gives for `path`.
-fn size_of(index: &Index, path: &Path) -> u64 {
-    let (id, _) = index
-        .iter()
-        .find(|(id, _)| index.path(*id).as_deref() == Some(path))
-        .unwrap_or_else(|| panic!("{path:?} is not in the index"));
-    index.get(id).unwrap().size()
-}
-
-fn write_file(path: &Path, len: u64) {
-    let mut f = File::create(path).unwrap();
-    let chunk = vec![0xABu8; 64 * 1024];
-    let mut left = len;
-    while left > 0 {
-        let n = left.min(chunk.len() as u64) as usize;
-        f.write_all(&chunk[..n]).unwrap();
-        left -= n as u64;
-    }
-    f.sync_all().unwrap();
-}
-
-/// A temporary folder with its real path, because `/var` is a symbolic link on macOS.
-fn temp() -> (tempfile::TempDir, PathBuf) {
-    let dir = tempfile::tempdir().unwrap();
-    let root = fs::canonicalize(dir.path()).unwrap();
-    (dir, root)
-}
 
 #[test]
 fn folder_totals_and_counts() {
@@ -97,13 +64,7 @@ fn hard_links_count_once() {
 fn apfs_clones_count_once() {
     let (_guard, root) = temp();
     write_file(&root.join("orig"), 8 * MIB);
-    let status = std::process::Command::new("cp")
-        .arg("-c")
-        .arg(root.join("orig"))
-        .arg(root.join("clone"))
-        .status()
-        .unwrap();
-    if !status.success() {
+    if !clone_file(&root.join("orig"), &root.join("clone")) {
         eprintln!("skipped: the temporary folder does not support clones");
         return;
     }
@@ -140,7 +101,7 @@ fn symlinks_are_not_followed() {
 
 #[test]
 fn unreadable_paths_are_recorded() {
-    if unsafe { libc::geteuid() } == 0 {
+    if is_root() {
         eprintln!("skipped: root can read every folder");
         return;
     }
@@ -149,10 +110,10 @@ fn unreadable_paths_are_recorded() {
     fs::create_dir(&locked).unwrap();
     write_file(&locked.join("secret"), MIB);
     write_file(&root.join("ok"), MIB);
-    fs::set_permissions(&locked, fs::Permissions::from_mode(0o000)).unwrap();
-
-    let result = run(&root);
-    fs::set_permissions(&locked, fs::Permissions::from_mode(0o755)).unwrap();
+    let result = {
+        let _lock = Locked::new(&locked, 0o000);
+        run(&root)
+    };
 
     assert_eq!(result.issues.len(), 1, "{:?}", result.issues);
     assert_eq!(result.issues[0].path, locked);

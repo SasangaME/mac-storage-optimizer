@@ -43,7 +43,7 @@ In this milestone, we make the scanner. The scanner finds the largest files and 
 
 **The milestone is complete when:**
 
-- [ ] Integration tests on temporary folders pass. The tests examine APFS clones, sparse files, hard links, symbolic links, and paths that the app cannot read.
+- [x] Integration tests on temporary folders pass. The tests examine APFS clones, sparse files, hard links, symbolic links, and paths that the app cannot read.
 - [ ] We scan a home folder with approximately 1 million files. We record the time and the memory. We compare the results with NFR-2 (60 seconds) and NFR-4 (500 MB).
 
 ### M2 — Classification
