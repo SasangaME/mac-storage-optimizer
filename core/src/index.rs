@@ -275,6 +275,53 @@ impl Index {
             .enumerate()
             .map(|(i, e)| (EntryId(i as u32), e))
     }
+
+    /// The `n` largest regular files, largest first.
+    ///
+    /// Symlinks and other special entries are not files here. Equal sizes are ordered by ID,
+    /// so the result is the same each time.
+    pub fn largest_files(&self, n: usize) -> Vec<EntryId> {
+        self.largest(n, |_, e| e.kind == EntryKind::File)
+    }
+
+    /// The `n` largest directories by total size, largest first.
+    ///
+    /// The scan root is left out: it is always the largest, and [`total_size`](Self::total_size)
+    /// gives its size. A directory and its subdirectories can all be in the result. Equal sizes
+    /// are ordered by ID.
+    pub fn largest_dirs(&self, n: usize) -> Vec<EntryId> {
+        self.largest(n, |id, e| e.is_dir() && id != self.root())
+    }
+
+    /// Top-`n` selection with a min-heap of size `n`: O(entries · log n) time, O(n) memory.
+    fn largest(&self, n: usize, keep: impl Fn(EntryId, &Entry) -> bool) -> Vec<EntryId> {
+        use std::cmp::Reverse;
+        use std::collections::BinaryHeap;
+
+        if n == 0 {
+            return Vec::new();
+        }
+        // A larger key ranks higher: larger size first, then smaller ID.
+        // `Reverse` around the key turns the max-heap into a min-heap, so the top is the
+        // weakest entry kept so far.
+        let mut heap: BinaryHeap<Reverse<(u64, Reverse<EntryId>)>> =
+            BinaryHeap::with_capacity(n.min(self.entries.len()) + 1);
+        for (id, e) in self.iter().filter(|&(id, e)| keep(id, e)) {
+            let key = (e.size, Reverse(id));
+            if heap.len() < n {
+                heap.push(Reverse(key));
+            } else if let Some(mut weakest) = heap.peek_mut()
+                && key > weakest.0
+            {
+                *weakest = Reverse(key);
+            }
+        }
+        // Ascending order of `Reverse(key)` is descending order of `key`.
+        heap.into_sorted_vec()
+            .into_iter()
+            .map(|Reverse((_, Reverse(id)))| id)
+            .collect()
+    }
 }
 
 /// Iterator over the direct children of a directory. See [`Index::children`].
@@ -456,6 +503,71 @@ mod tests {
         assert!(index.get(EntryId(99)).is_none());
         assert!(index.path(EntryId(99)).is_none());
         assert_eq!(index.children(EntryId(99)).count(), 0);
+    }
+
+    #[test]
+    fn largest_files_are_sorted_and_limited() {
+        let (index, [_, x, _, y, z]) = sample();
+        assert_eq!(index.largest_files(10), [y, x, z]);
+        assert_eq!(index.largest_files(2), [y, x]);
+        assert_eq!(index.largest_files(0), []);
+    }
+
+    #[test]
+    fn largest_dirs_use_totals_and_skip_root() {
+        let (index, [a, _, bdir, ..]) = sample();
+        assert_eq!(index.largest_dirs(10), [a, bdir]);
+        assert_eq!(index.largest_dirs(1), [a]);
+    }
+
+    #[test]
+    fn largest_files_skip_symlinks_and_other() {
+        let mut b = IndexBuilder::new("/scan", dir());
+        let root = b.root();
+        let f = b.push(root, name("f"), file(1)).unwrap();
+        for (n, kind) in [("l", EntryKind::Symlink), ("s", EntryKind::Other)] {
+            b.push(root, name(n), EntryMeta { kind, ..file(100) })
+                .unwrap();
+        }
+        assert_eq!(b.finish().largest_files(10), [f]);
+    }
+
+    #[test]
+    fn largest_breaks_ties_by_id() {
+        let mut b = IndexBuilder::new("/scan", dir());
+        let root = b.root();
+        let ids: Vec<_> = (0..6)
+            .map(|i| b.push(root, name(&format!("f{i}")), file(7)).unwrap())
+            .collect();
+        let index = b.finish();
+        assert_eq!(index.largest_files(3), ids[..3]);
+        assert_eq!(index.largest_files(10), ids);
+    }
+
+    #[test]
+    fn largest_matches_full_sort() {
+        // Pseudo-random sizes with many duplicates, against a plain sort as the reference.
+        let mut b = IndexBuilder::new("/scan", dir());
+        let root = b.root();
+        let mut seed: u64 = 0x9E37_79B9_7F4A_7C15;
+        for i in 0..500 {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            b.push(root, name(&format!("f{i}")), file(seed % 50))
+                .unwrap();
+        }
+        let index = b.finish();
+        let mut all: Vec<_> = index
+            .iter()
+            .filter(|(_, e)| e.kind() == EntryKind::File)
+            .map(|(id, e)| (std::cmp::Reverse(e.size()), id))
+            .collect();
+        all.sort();
+        for n in [1, 7, 50, 499, 500, 1000] {
+            let want: Vec<_> = all.iter().take(n).map(|&(_, id)| id).collect();
+            assert_eq!(index.largest_files(n), want, "n = {n}");
+        }
     }
 
     #[test]
