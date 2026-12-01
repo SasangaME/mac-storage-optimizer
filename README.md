@@ -1,0 +1,51 @@
+# Mac Storage Optimizer
+
+> This document uses ASD-STE100 Simplified Technical English. Sentences are short, use the active voice, and give one idea each.
+
+Mac Storage Optimizer is a desktop app for macOS. It finds large and unwanted files on the disk. It then helps the user remove these files safely. We write the app in Rust.
+
+![Main window mockup](docs/images/ui-mockup.svg)
+
+## Functions
+
+- **Scan.** The app scans a folder, the home folder, or a full volume. It shows the real disk space that each file and folder uses.
+- **Categories.** The app puts each file into a category. The categories are large files, old files, duplicates, caches, developer files, installers, device backups, logs, and Trash.
+- **Review.** The app shows a map of the space that each folder uses. It also shows a list of files. The user can sort and filter this list. The user can show a file in Finder or see a preview of the file (Quick Look).
+- **Safe removal.** By default, the app moves files to the Trash. The user must confirm each removal. The app never removes a protected path. A Dry Run mode and a removal log are also available.
+- **AI assistant.** This function is optional. The AI uses Claude to explain files and to find files from a plain-language request. It also makes cleanup plans. The user can use the Anthropic API or Claude Code. The AI can only select files. It cannot remove files.
+
+The AI functions are off by default. The app never sends the contents of a file. Scan, review, and removal work without a network connection.
+
+## Status
+
+The project is in early development. The documents below give the design. The code is not ready for use. Refer to the [milestones](docs/milestones.md) for the progress.
+
+## System Requirements
+
+- macOS 13 (Ventura) or later.
+- An Apple silicon Mac or an Intel Mac.
+- The Rust toolchain (edition 2024).
+
+## Build and Test
+
+1. Build the app:
+
+   ```sh
+   cargo build
+   ```
+
+2. Run the tests:
+
+   ```sh
+   cargo test
+   ```
+
+## Documents
+
+| Document | Contents |
+|----------|----------|
+| [Requirements](docs/requirements.md) | The purpose, scope, requirements, and open questions. |
+| [Architecture](docs/architecture.md) | The crates, modules, data flow, LLM backends, safety rules, and tests. |
+| [Milestones](docs/milestones.md) | The work in eight milestones. Each milestone has boxes to record the progress. |
+| [Architecture diagram](docs/images/architecture.svg) | A diagram of the layers and their connections. |
+| [UI mockup](docs/images/ui-mockup.svg) | The main window, with sample data. |
