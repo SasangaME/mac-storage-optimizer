@@ -39,7 +39,7 @@ In this milestone, we make the scanner. The scanner finds the largest files and 
 - [x] Do not follow symbolic links. Stay on one volume, unless the user selects more volumes.
 - [x] Let the user stop a scan.
 - [x] Record each path that the scanner cannot read. Show these paths at the end of the scan.
-- [ ] Make a `cli` command that shows the largest files and folders.
+- [x] Make a `cli` command that shows the largest files and folders.
 
 **The milestone is complete when:**
 
