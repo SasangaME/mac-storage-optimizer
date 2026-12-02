@@ -71,7 +71,7 @@ In this milestone, the app puts files into categories. It also finds duplicate f
 - [ ] Give a short reason for each file.
 - [ ] In the `cli` crate, show the path, size, date of last change, category, and reason for each file.
 
-**Decision before this milestone:** For old files, do we use the date of last access or the date of last change? Refer to the open questions in the requirements.
+**Decision before this milestone:** For old files, do we use the date of last access or the date of last change? **Decided on 2026-12-02:** we use the two dates. A file is old only if the two dates are older than the age limit. Refer to section 7 of the requirements.
 
 ### M3 — Safe removal
 

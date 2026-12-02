@@ -54,7 +54,7 @@ The app puts each file that it finds into a category:
 | ID | Category | Examples |
 |----|----------|----------|
 | FR-10 | Large files | Files larger than a size limit. The user can change the limit. The default limit is 500 MB. |
-| FR-11 | Old files | Files that nobody opened or changed for a period. The user can change the period. The default period is 1 year. |
+| FR-11 | Old files | Files that nobody opened or changed for a period. The user can change the period. The default period is 1 year. A file is old only if the date of last change and the date of last access are both older than the period. Refer to section 7. |
 | FR-12 | Duplicates | Files that have the same contents. The app compares the size first, then part of the contents, then all of the contents. |
 | FR-13 | Caches | `~/Library/Caches` and web browser caches. |
 | FR-14 | Developer files | Xcode DerivedData, Archives, and old simulators. Also `node_modules`, Rust `target/`, `.gradle`, and Docker images. |
@@ -141,5 +141,10 @@ For each file, the app shows the path, size, date of last change, and category. 
 
 - Which GUI framework do we use: Tauri, egui, or iced? Tauri gives the best visual result.
 - Do we sell the app in the Mac App Store, or do we give a notarized download? The App Store sandbox limits access to the disk.
-- For old files, do we use the date of last access or the date of last change? macOS does not always record the date of last access correctly.
 - If we sell the app, do we use our own server with our API key? The other option is that each user gives an API key (FR-69).
+
+## 7. Decisions
+
+| Date | Question | Decision | Reason |
+|------|----------|----------|--------|
+| 2026-12-02 | For old files (FR-11), do we use the date of last access or the date of last change? | We use the two dates. A file is old only if the date of last change and the date of last access are both older than the period. | The date of last change alone shows files that the user opens but does not change, for example photos. macOS does not always record the date of last access correctly. Other programs can change it. With the two dates, an incorrect date of last access can only make a file newer. Thus the app does not show a file that the user used. |
