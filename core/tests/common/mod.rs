@@ -1,4 +1,4 @@
-//! Helpers shared by the integration tests. Each test makes its own temporary folder (NFR-7).
+//! Helpers shared by the integration tests. Each test makes its own temporary folder.
 
 #![allow(dead_code)] // Each test file uses only some of the helpers.
 

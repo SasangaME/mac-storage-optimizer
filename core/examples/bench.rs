@@ -1,4 +1,4 @@
-//! Measures the time and the memory of a scan, and compares them with NFR-2 and NFR-4.
+//! Measures the time and the memory of a scan, and compares them with the limits.
 //!
 //! ```sh
 //! cargo run --release -p mso-core --example bench -- [PATH] [--runs N] [--threads N]
@@ -19,11 +19,11 @@ use std::time::Duration;
 use mso_core::index::EntryKind;
 use mso_core::scanner::{CancelToken, ScanOptions, scan};
 
-/// NFR-2: a scan of approximately 1 million files takes less than 60 seconds.
+/// A scan of approximately 1 million files takes less than 60 seconds.
 const NFR2_LIMIT: Duration = Duration::from_secs(60);
-/// NFR-4: a scan of approximately 1 million files uses less than approximately 500 MB.
+/// A scan of approximately 1 million files uses less than approximately 500 MB.
 const NFR4_LIMIT: u64 = 500_000_000;
-/// The number of entries that NFR-2 and NFR-4 refer to.
+/// The number of entries that the two limits refer to.
 const NFR_ENTRIES: f64 = 1_000_000.0;
 
 fn main() -> ExitCode {

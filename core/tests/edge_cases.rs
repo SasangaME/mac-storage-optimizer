@@ -1,6 +1,6 @@
-//! Edge cases of the scanner on temporary folders (M1, NFR-7): sparse files, APFS clones,
+//! Edge cases of the scanner on temporary folders (M1): sparse files, APFS clones,
 //! hard links, symbolic links, paths that cannot be read, and files that change during a
-//! scan (NFR-8). The basic cases are in `scanner.rs`.
+//! scan. The basic cases are in `scanner.rs`.
 
 mod common;
 
@@ -26,7 +26,7 @@ fn kind_of(index: &Index, path: &Path) -> EntryKind {
 }
 
 // ---------------------------------------------------------------------------------------
-// Sparse files (FR-3)
+// Sparse files
 
 #[test]
 fn sparse_file_counts_only_the_written_part() {
@@ -55,7 +55,7 @@ fn empty_file_uses_no_blocks() {
 }
 
 // ---------------------------------------------------------------------------------------
-// APFS clones (FR-3, FR-4)
+// APFS clones
 
 #[test]
 fn clones_in_different_folders_count_once() {
@@ -115,7 +115,7 @@ fn changed_clone_is_never_counted_below_its_real_use() {
 }
 
 // ---------------------------------------------------------------------------------------
-// Hard links (FR-4)
+// Hard links
 
 #[test]
 fn hard_links_in_different_folders_count_once() {
@@ -174,7 +174,7 @@ fn hard_link_totals_do_not_depend_on_the_thread_count() {
 }
 
 // ---------------------------------------------------------------------------------------
-// Symbolic links (FR-5)
+// Symbolic links
 
 #[test]
 fn dangling_symlink_is_an_entry_not_an_issue() {
@@ -228,7 +228,7 @@ fn symlinked_root_is_resolved() {
 }
 
 // ---------------------------------------------------------------------------------------
-// Paths that cannot be read (FR-8)
+// Paths that cannot be read
 
 #[test]
 fn each_unreadable_folder_is_recorded_and_the_rest_is_scanned() {
@@ -332,7 +332,7 @@ fn unreadable_root_gives_one_issue() {
 }
 
 // ---------------------------------------------------------------------------------------
-// Files that change during a scan (NFR-8)
+// Files that change during a scan
 
 #[test]
 fn files_that_appear_and_disappear_during_the_scan_do_not_stop_it() {

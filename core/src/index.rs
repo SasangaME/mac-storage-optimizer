@@ -14,7 +14,7 @@
 
 use std::ffi::OsStr;
 use std::os::unix::ffi::OsStrExt;
-use std::path::PathBuf;
+use std::path::{Component, Path, PathBuf};
 
 /// Marks "no entry" in the `u32` link fields.
 const NONE: u32 = u32::MAX;
@@ -266,6 +266,27 @@ impl Index {
             path.push(name);
         }
         Some(path)
+    }
+
+    /// The entry at `path`, if `path` is the scan root or a path below it.
+    ///
+    /// The comparison is by path components and by exact bytes: no case folding and no
+    /// Unicode normalization. The scan root is a canonical path, so give a canonical `path`
+    /// too (no symbolic links, no `..`). A `..` component never matches.
+    ///
+    /// Each step reads the children of one directory, so the cost is the number of children
+    /// along the path. Use it to find a few anchor folders, not once for each entry.
+    pub fn find(&self, path: &Path) -> Option<EntryId> {
+        let root = self.root();
+        let rest = path.strip_prefix(self.entries[root.idx()].name()).ok()?;
+        rest.components()
+            .try_fold(root, |dir, component| match component {
+                Component::Normal(name) => self
+                    .children(dir)
+                    .find(|&child| self.entries[child.idx()].name() == name),
+                Component::CurDir => Some(dir),
+                _ => None,
+            })
     }
 
     /// All entries, root first. Parents come before their children.
@@ -568,6 +589,49 @@ mod tests {
             let want: Vec<_> = all.iter().take(n).map(|&(_, id)| id).collect();
             assert_eq!(index.largest_files(n), want, "n = {n}");
         }
+    }
+
+    #[test]
+    fn find_walks_children_by_name() {
+        let (index, [a, x, bdir, y, z]) = sample();
+        let find = |p: &str| index.find(Path::new(p));
+        assert_eq!(find("/scan"), Some(index.root()));
+        assert_eq!(find("/scan/"), Some(index.root()));
+        assert_eq!(find("/scan/a"), Some(a));
+        assert_eq!(find("/scan/a/x"), Some(x));
+        assert_eq!(find("/scan/a/b"), Some(bdir));
+        assert_eq!(find("/scan/a/b/y"), Some(y));
+        assert_eq!(find("/scan/z"), Some(z));
+        assert_eq!(find("/scan//a/./b/"), Some(bdir));
+    }
+
+    #[test]
+    fn find_returns_none_outside_the_index() {
+        let (index, _) = sample();
+        for p in [
+            "/scan/missing",
+            "/scan/a/missing",
+            "/scan/z/below-a-file",
+            "/scan/A",        // no case folding
+            "/scan/a/b/../x", // `..` never matches
+            "/scanner",       // root is compared by components, not by bytes
+            "/",
+            "/other/a",
+            "scan/a",
+            "",
+        ] {
+            assert_eq!(index.find(Path::new(p)), None, "{p:?}");
+        }
+    }
+
+    #[test]
+    fn find_matches_non_utf8_names() {
+        use std::os::unix::ffi::OsStringExt;
+        let raw = OsString::from_vec(vec![b'f', 0xFF, b'o']);
+        let mut b = IndexBuilder::new("/scan", dir());
+        let id = b.push(b.root(), &raw, file(1)).unwrap();
+        let index = b.finish();
+        assert_eq!(index.find(&Path::new("/scan").join(&raw)), Some(id));
     }
 
     #[test]

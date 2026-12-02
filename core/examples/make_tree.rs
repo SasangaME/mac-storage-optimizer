@@ -1,4 +1,4 @@
-//! Makes a synthetic folder tree for the benchmark (NFR-2, NFR-4).
+//! Makes a synthetic folder tree for the benchmark.
 //!
 //! ```sh
 //! cargo run --release -p mso-core --example make_tree -- PATH [--files N]

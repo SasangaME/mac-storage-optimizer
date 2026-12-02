@@ -1,20 +1,20 @@
-//! Walks a folder or volume and builds an [`Index`] (FR-1 to FR-8).
+//! Walks a folder or volume and builds an [`Index`].
 //!
 //! # How a scan runs
 //!
-//! - A pool of worker threads reads directories at the same time (FR-6). A worker lists one
+//! - A pool of worker threads reads directories at the same time. A worker lists one
 //!   directory and reads the metadata of each entry in it.
 //! - The thread that calls [`scan`] owns the [`IndexBuilder`]. It takes each listing from the
 //!   workers, adds the entries to the index, and sends the subdirectories back to the workers.
 //!   A directory is added to the index before it is listed, so a parent always comes before
 //!   its children, as the builder requires.
-//! - The same thread counts hard links and APFS clones one time only (FR-4), sends progress
-//!   events (FR-6), and checks the [`CancelToken`] (FR-7).
+//! - The same thread counts hard links and APFS clones one time only, sends progress
+//!   events, and checks the [`CancelToken`].
 //!
 //! # Sizes
 //!
 //! The size of an entry is the space that it uses on the disk (`st_blocks × 512`), not its
-//! logical length (FR-3). Thus a sparse file shows only its allocated blocks.
+//! logical length. Thus a sparse file shows only its allocated blocks.
 //!
 //! - **Hard links.** The first link that the scan finds gets the size. The other links get 0.
 //! - **APFS clones.** On macOS, a file that can share blocks with a clone gets only its private
@@ -26,15 +26,15 @@
 //!
 //! # What the scan does not enter
 //!
-//! - Symbolic links. A link is added as an entry with its own small size (FR-5).
-//! - Directories on a different volume from the root, if [`ScanOptions::one_volume`] is set
-//!   (FR-5). The mount point is added as an entry. Its path is in [`Scan::skipped_volumes`].
+//! - Symbolic links. A link is added as an entry with its own small size.
+//! - Directories on a different volume from the root, if [`ScanOptions::one_volume`] is set.
+//!   The mount point is added as an entry. Its path is in [`Scan::skipped_volumes`].
 //!
 //! # Errors
 //!
 //! Only a root that cannot be read stops the scan ([`ScanError`]). Each other path that the
 //! scan cannot read, or that disappears during the scan, goes into [`Scan::issues`], and the
-//! scan continues (FR-8, NFR-8).
+//! scan continues.
 
 use std::collections::HashSet;
 use std::ffi::OsString;
@@ -57,7 +57,7 @@ use crate::index::{EntryId, EntryKind, EntryMeta, Index, IndexBuilder, IndexErro
 pub struct ScanOptions {
     /// The number of worker threads. `0` uses the number of CPU cores.
     pub threads: usize,
-    /// Do not enter directories on a different volume from the root (FR-5).
+    /// Do not enter directories on a different volume from the root.
     pub one_volume: bool,
     /// The minimum time between two progress events.
     pub progress_interval: Duration,
@@ -73,7 +73,7 @@ impl Default for ScanOptions {
     }
 }
 
-/// Stops a scan from a different thread (FR-7).
+/// Stops a scan from a different thread.
 ///
 /// Clones share the same flag. After [`cancel`](Self::cancel), [`scan`] returns soon with the
 /// entries that it found so far and [`Scan::cancelled`] set.
@@ -94,7 +94,7 @@ impl CancelToken {
     }
 }
 
-/// A progress event (FR-6). The scan sends one at most each
+/// A progress event. The scan sends one at most each
 /// [`ScanOptions::progress_interval`], and one more at the end.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Progress {
@@ -108,7 +108,7 @@ pub struct Progress {
     pub current: PathBuf,
 }
 
-/// A path that the scan could not read (FR-8).
+/// A path that the scan could not read.
 #[derive(Debug)]
 pub struct ScanIssue {
     pub path: PathBuf,
@@ -434,7 +434,7 @@ impl State {
         Ok(subdirs)
     }
 
-    /// The size to count for an entry, after hard links and clones (FR-4).
+    /// The size to count for an entry, after hard links and clones.
     fn counted_size(&mut self, e: &RawEntry) -> u64 {
         if e.meta.kind != EntryKind::File {
             return e.meta.alloc_size;

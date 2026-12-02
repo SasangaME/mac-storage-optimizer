@@ -44,7 +44,7 @@ struct ScanArgs {
     #[arg(long)]
     dirs_only: bool,
 
-    /// Also enter folders on other volumes (FR-5).
+    /// Also enter folders on other volumes.
     #[arg(long)]
     cross_volumes: bool,
 
@@ -74,7 +74,7 @@ fn run_scan(args: ScanArgs) -> ExitCode {
         return ExitCode::FAILURE;
     };
 
-    // FR-7: the first Ctrl-C stops the scan and shows the partial result. A second one exits.
+    // The first Ctrl-C stops the scan and shows the partial result. A second one exits.
     let cancel = CancelToken::new();
     let handler_token = cancel.clone();
     if let Err(e) = ctrlc::set_handler(move || {
@@ -92,7 +92,7 @@ fn run_scan(args: ScanArgs) -> ExitCode {
         ..ScanOptions::default()
     };
 
-    // The scan runs on its own thread. This thread shows the progress (FR-6).
+    // The scan runs on its own thread. This thread shows the progress.
     let (tx, rx) = mpsc::channel::<Progress>();
     let scan_thread = {
         let root = root.clone();

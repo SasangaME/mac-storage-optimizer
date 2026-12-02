@@ -6,6 +6,7 @@ use std::time::Duration;
 
 use mso_core::index::{EntryId, Index};
 use mso_core::scanner::{Progress, Scan};
+use mso_core::units::format_size;
 
 /// What to show in the report.
 #[derive(Debug, Clone)]
@@ -14,7 +15,7 @@ pub struct View {
     pub top: usize,
     pub files: bool,
     pub dirs: bool,
-    /// The most unreadable paths to list (FR-8).
+    /// The most unreadable paths to list.
     pub issue_limit: usize,
 }
 
@@ -123,22 +124,6 @@ fn shorten(path: &Path, max: usize) -> String {
     format!("…{tail}")
 }
 
-/// A size in decimal units (1 KB = 1000 bytes), as Finder shows them.
-pub fn format_size(bytes: u64) -> String {
-    const UNITS: [&str; 6] = ["KB", "MB", "GB", "TB", "PB", "EB"];
-    if bytes < 1000 {
-        return format!("{bytes} B");
-    }
-    let mut value = bytes as f64 / 1000.0;
-    let mut unit = 0;
-    // Move up when the value would round to 1000.0 at one decimal place.
-    while value >= 999.95 && unit < UNITS.len() - 1 {
-        value /= 1000.0;
-        unit += 1;
-    }
-    format!("{value:.1} {}", UNITS[unit])
-}
-
 /// A count with `,` between groups of three digits.
 pub fn format_count(n: u64) -> String {
     let digits = n.to_string();
@@ -165,17 +150,6 @@ fn format_duration(d: Duration) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn sizes() {
-        assert_eq!(format_size(0), "0 B");
-        assert_eq!(format_size(999), "999 B");
-        assert_eq!(format_size(1000), "1.0 KB");
-        assert_eq!(format_size(1_500_000), "1.5 MB");
-        assert_eq!(format_size(999_999), "1.0 MB");
-        assert_eq!(format_size(2_000_000_000_000), "2.0 TB");
-        assert_eq!(format_size(u64::MAX), "18.4 EB");
-    }
 
     #[test]
     fn counts() {
