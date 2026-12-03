@@ -19,6 +19,10 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use crate::index::EntryId;
 use crate::units::{format_date, format_size};
 
+mod paths;
+
+pub use paths::path_rules;
+
 /// Default for [`ClassifyOptions::large_limit`]: 500 MB, in decimal units as Finder.
 pub const DEFAULT_LARGE_LIMIT: u64 = 500_000_000;
 /// Default for [`ClassifyOptions::age_limit_days`]: 1 year.
