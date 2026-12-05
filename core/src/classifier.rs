@@ -19,9 +19,22 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use crate::index::EntryId;
 use crate::units::{format_date, format_size};
 
+mod files;
 mod paths;
 
+pub use files::file_rules;
 pub use paths::path_rules;
+
+/// Runs all rules of the categories in [`ClassifyOptions::categories`]: the path rules
+/// ([`path_rules`]), then the size and age rules ([`file_rules`]).
+///
+/// One entry can be in more than one category. The duplicate finder is a separate step,
+/// because it reads the contents of files.
+pub fn classify(index: &crate::index::Index, options: &ClassifyOptions) -> Vec<Item> {
+    let mut items = path_rules(index, options);
+    items.extend(file_rules(index, options));
+    items
+}
 
 /// Default for [`ClassifyOptions::large_limit`]: 500 MB, in decimal units as Finder.
 pub const DEFAULT_LARGE_LIMIT: u64 = 500_000_000;

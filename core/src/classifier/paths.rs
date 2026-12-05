@@ -59,7 +59,7 @@ const INSTALLER_EXTENSIONS: &[&str] = &["dmg", "pkg", "zip"];
 
 const DEVICE_BACKUPS: &str = "Library/Application Support/MobileSync/Backup";
 const LOGS: &str = "Library/Logs";
-const TRASH: &str = ".Trash";
+pub(super) const TRASH: &str = ".Trash";
 
 /// Runs the path rules of the categories in [`ClassifyOptions::categories`].
 ///
@@ -335,7 +335,7 @@ fn has_extension(name: &OsStr, ext: &str) -> bool {
 }
 
 /// True if `ancestor` is a parent, grandparent, and so on of `id`.
-fn is_below(index: &Index, id: EntryId, ancestor: EntryId) -> bool {
+pub(super) fn is_below(index: &Index, id: EntryId, ancestor: EntryId) -> bool {
     let mut current = index.get(id).and_then(|e| e.parent());
     while let Some(p) = current {
         if p == ancestor {
