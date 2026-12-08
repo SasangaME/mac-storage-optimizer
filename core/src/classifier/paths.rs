@@ -326,7 +326,7 @@ impl Rules<'_> {
 
 /// True if the extension of `name` is `ext`. Upper case and lower case are the same.
 /// A name that is only the extension, such as `.zip`, has no extension.
-fn has_extension(name: &OsStr, ext: &str) -> bool {
+pub(crate) fn has_extension(name: &OsStr, ext: &str) -> bool {
     let name = name.as_bytes();
     let ext = ext.as_bytes();
     name.len() > ext.len() + 1

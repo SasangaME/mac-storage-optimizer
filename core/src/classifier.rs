@@ -23,6 +23,7 @@ mod files;
 mod paths;
 
 pub use files::file_rules;
+pub(crate) use paths::has_extension;
 pub use paths::path_rules;
 
 /// Runs all rules of the categories in [`ClassifyOptions::categories`]: the path rules
@@ -34,6 +35,32 @@ pub fn classify(index: &crate::index::Index, options: &ClassifyOptions) -> Vec<I
     let mut items = path_rules(index, options);
     items.extend(file_rules(index, options));
     items
+}
+
+/// The items of [`Category::Duplicate`] for the groups of the duplicate finder, if
+/// [`ClassifyOptions::categories`] contains it.
+///
+/// Each file of a group is an item, except the first file: the copy to keep by default.
+/// [`Reason::SameContentsAs`] gives the position of the group in `groups`.
+pub fn duplicate_items(
+    groups: &[crate::duplicates::DuplicateGroup],
+    options: &ClassifyOptions,
+) -> Vec<Item> {
+    if !options.categories.contains(Category::Duplicate) {
+        return Vec::new();
+    }
+    groups
+        .iter()
+        .enumerate()
+        .flat_map(|(group, g)| {
+            let copies = g.files.len();
+            g.files.iter().skip(1).map(move |&id| Item {
+                id,
+                category: Category::Duplicate,
+                reason: Reason::SameContentsAs { group, copies },
+            })
+        })
+        .collect()
 }
 
 /// Default for [`ClassifyOptions::large_limit`]: 500 MB, in decimal units as Finder.

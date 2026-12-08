@@ -4,6 +4,7 @@
 //! crates use it only through its public API.
 
 pub mod classifier;
+pub mod duplicates;
 pub mod index;
 pub mod scanner;
 pub mod units;
