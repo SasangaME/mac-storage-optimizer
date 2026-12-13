@@ -1,11 +1,11 @@
-//! Text output for `mso scan`.
+//! Text output for `mso scan`, and helpers that `mso review` also uses.
 
 use std::io::{self, Write};
 use std::path::Path;
 use std::time::Duration;
 
 use mso_core::index::{EntryId, Index};
-use mso_core::scanner::{Progress, Scan};
+use mso_core::scanner::{Progress, Scan, ScanIssue};
 use mso_core::units::format_size;
 
 /// What to show in the report.
@@ -21,23 +21,8 @@ pub struct View {
 
 /// Writes the scan summary, the tables, and the unreadable paths.
 pub fn write(out: &mut impl Write, scan: &Scan, view: &View) -> io::Result<()> {
+    header(out, scan)?;
     let index = &scan.index;
-    let root = index.path(index.root()).unwrap_or_default();
-
-    writeln!(out, "Scanned   {}", root.display())?;
-    writeln!(out, "Total     {}", format_size(index.total_size()))?;
-    writeln!(
-        out,
-        "Entries   {}  ({})",
-        format_count(index.entry_count() as u64),
-        format_duration(scan.elapsed)
-    )?;
-    if scan.cancelled {
-        writeln!(
-            out,
-            "Stopped   The scan was stopped. The results are not complete."
-        )?;
-    }
 
     if view.files {
         let ids = index.largest_files(view.top);
@@ -60,19 +45,56 @@ pub fn write(out: &mut impl Write, scan: &Scan, view: &View) -> io::Result<()> {
         }
     }
 
-    if !scan.issues.is_empty() {
-        writeln!(out)?;
-        writeln!(out, "Paths that could not be read ({}):", scan.issues.len())?;
-        for issue in scan.issues.iter().take(view.issue_limit) {
-            writeln!(out, "  {}  ({})", issue.path.display(), issue.error)?;
-        }
-        let hidden = scan.issues.len().saturating_sub(view.issue_limit);
-        if hidden > 0 {
-            writeln!(
-                out,
-                "  ... and {hidden} more. Use --all-issues to show all."
-            )?;
-        }
+    issues(
+        out,
+        "Paths that could not be read",
+        &scan.issues,
+        view.issue_limit,
+    )
+}
+
+/// Writes the scanned path, the total size, the number of entries, and the time.
+pub fn header(out: &mut impl Write, scan: &Scan) -> io::Result<()> {
+    let index = &scan.index;
+    let root = index.path(index.root()).unwrap_or_default();
+    writeln!(out, "Scanned   {}", root.display())?;
+    writeln!(out, "Total     {}", format_size(index.total_size()))?;
+    writeln!(
+        out,
+        "Entries   {}  ({})",
+        format_count(index.entry_count() as u64),
+        format_duration(scan.elapsed)
+    )?;
+    if scan.cancelled {
+        writeln!(
+            out,
+            "Stopped   The scan was stopped. The results are not complete."
+        )?;
+    }
+    Ok(())
+}
+
+/// Writes up to `limit` issues under `title`. Writes nothing if there are none.
+pub fn issues(
+    out: &mut impl Write,
+    title: &str,
+    issues: &[ScanIssue],
+    limit: usize,
+) -> io::Result<()> {
+    if issues.is_empty() {
+        return Ok(());
+    }
+    writeln!(out)?;
+    writeln!(out, "{title} ({}):", issues.len())?;
+    for issue in issues.iter().take(limit) {
+        writeln!(out, "  {}  ({})", issue.path.display(), issue.error)?;
+    }
+    let hidden = issues.len().saturating_sub(limit);
+    if hidden > 0 {
+        writeln!(
+            out,
+            "  ... and {hidden} more. Use --all-issues to show all."
+        )?;
     }
     Ok(())
 }
@@ -137,7 +159,7 @@ pub fn format_count(n: u64) -> String {
     out
 }
 
-fn format_duration(d: Duration) -> String {
+pub fn format_duration(d: Duration) -> String {
     let secs = d.as_secs_f64();
     if secs < 60.0 {
         format!("{secs:.1} s")

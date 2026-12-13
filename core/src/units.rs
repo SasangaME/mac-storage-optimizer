@@ -16,6 +16,38 @@ pub fn format_size(bytes: u64) -> String {
     format!("{value:.1} {}", UNITS[unit])
 }
 
+/// Reads a size such as `500MB`, `1.5 GB`, `750k`, or `1000000` (bytes).
+///
+/// The units are decimal, as in [`format_size`]: B, KB, MB, GB, TB, and PB. The letter case
+/// does not matter, and the `B` after the prefix is optional (`1g` is 1 GB). Returns `None`
+/// for text that is not a size, or for a size that does not fit in a `u64`.
+pub fn parse_size(text: &str) -> Option<u64> {
+    let text = text.trim();
+    let split = text
+        .find(|c: char| !(c.is_ascii_digit() || c == '.'))
+        .unwrap_or(text.len());
+    let (number, unit) = text.split_at(split);
+    let unit = unit.trim().to_ascii_lowercase();
+    let unit = unit.strip_suffix('b').unwrap_or(&unit);
+    let exp = match unit {
+        "" => 0,
+        "k" => 1,
+        "m" => 2,
+        "g" => 3,
+        "t" => 4,
+        "p" => 5,
+        _ => return None,
+    };
+    let scale = 1000u64.pow(exp);
+    if let Ok(whole) = number.parse::<u64>() {
+        return whole.checked_mul(scale);
+    }
+    // A decimal fraction: only with a unit, and rounded to whole bytes.
+    let value: f64 = number.parse().ok().filter(|_| exp > 0)?;
+    let bytes = (value * scale as f64).round();
+    (bytes.is_finite() && bytes >= 0.0 && bytes < u64::MAX as f64).then_some(bytes as u64)
+}
+
 /// A Unix time in seconds as a UTC date, `YYYY-MM-DD`.
 pub fn format_date(unix_secs: i64) -> String {
     let (y, m, d) = civil_from_days(unix_secs.div_euclid(86_400));
@@ -52,6 +84,31 @@ mod tests {
         assert_eq!(format_size(999_999), "1.0 MB");
         assert_eq!(format_size(2_000_000_000_000), "2.0 TB");
         assert_eq!(format_size(u64::MAX), "18.4 EB");
+    }
+
+    #[test]
+    fn parse_sizes() {
+        assert_eq!(parse_size("0"), Some(0));
+        assert_eq!(parse_size("1000000"), Some(1_000_000));
+        assert_eq!(parse_size("500MB"), Some(500_000_000));
+        assert_eq!(parse_size("500 mb"), Some(500_000_000));
+        assert_eq!(parse_size("1g"), Some(1_000_000_000));
+        assert_eq!(parse_size("1.5GB"), Some(1_500_000_000));
+        assert_eq!(parse_size("750K"), Some(750_000));
+        assert_eq!(parse_size("2TB"), Some(2_000_000_000_000));
+        assert_eq!(parse_size("12B"), Some(12));
+        for bad in [
+            "",
+            "MB",
+            "1.5",
+            "-1",
+            "1 XB",
+            "1..5GB",
+            "99999999999PB",
+            "1e3",
+        ] {
+            assert_eq!(parse_size(bad), None, "{bad:?}");
+        }
     }
 
     #[test]

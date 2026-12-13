@@ -297,6 +297,30 @@ impl Index {
             .map(|(i, e)| (EntryId(i as u32), e))
     }
 
+    /// The space that `ids` use together. An ID that is given twice, or that is below a
+    /// folder that `ids` also contains, is counted one time only. Unknown IDs count 0.
+    ///
+    /// Use it for a total across categories: a cache folder and a large file inside it are
+    /// two items, but the same space.
+    pub fn size_of_all(&self, ids: impl IntoIterator<Item = EntryId>) -> u64 {
+        use std::collections::HashSet;
+        let set: HashSet<EntryId> = ids.into_iter().collect();
+        set.iter()
+            .filter(|&&id| {
+                let mut parent = self.get(id).and_then(|e| e.parent());
+                while let Some(p) = parent {
+                    if set.contains(&p) {
+                        return false;
+                    }
+                    parent = self.entries[p.idx()].parent();
+                }
+                true
+            })
+            .filter_map(|&id| self.get(id))
+            .map(|e| e.size)
+            .fold(0u64, u64::saturating_add)
+    }
+
     /// The `n` largest regular files, largest first.
     ///
     /// Symlinks and other special entries are not files here. Equal sizes are ordered by ID,
@@ -632,6 +656,19 @@ mod tests {
         let id = b.push(b.root(), &raw, file(1)).unwrap();
         let index = b.finish();
         assert_eq!(index.find(&Path::new("/scan").join(&raw)), Some(id));
+    }
+
+    #[test]
+    fn size_of_all_counts_nested_and_repeated_ids_once() {
+        let (index, [a, x, bdir, y, z]) = sample();
+        assert_eq!(index.size_of_all([]), 0);
+        assert_eq!(index.size_of_all([x, z]), 15);
+        assert_eq!(index.size_of_all([x, x, z]), 15);
+        // `x`, `b`, and `y` are below `a`.
+        assert_eq!(index.size_of_all([y, a, x, bdir]), 4096 + 30);
+        assert_eq!(index.size_of_all([y, bdir]), 20);
+        assert_eq!(index.size_of_all([index.root(), z]), index.total_size());
+        assert_eq!(index.size_of_all([EntryId(99), z]), 5);
     }
 
     #[test]

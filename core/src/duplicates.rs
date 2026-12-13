@@ -40,7 +40,7 @@ use std::hash::Hash;
 use std::io;
 use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::{FileExt, MetadataExt};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::mpsc::Sender;
 use std::thread;
@@ -95,21 +95,32 @@ pub struct DuplicateOptions {
     pub progress_interval: Duration,
 }
 
-impl Default for DuplicateOptions {
-    /// `skip` contains `~/.Trash`, `~/Library`, and `~/go/pkg/mod`, if the home folder is known.
-    fn default() -> Self {
-        let skip = std::env::home_dir()
-            .map(|home| {
-                [".Trash", "Library", "go/pkg/mod"]
-                    .map(|rel| home.join(rel))
-                    .to_vec()
-            })
-            .unwrap_or_default();
+/// The folders below the home folder that the finder skips by default.
+const SKIP_BELOW_HOME: [&str; 3] = [".Trash", "Library", "go/pkg/mod"];
+
+impl DuplicateOptions {
+    /// The default options, with `skip` set to `~/.Trash`, `~/Library`, and `~/go/pkg/mod`
+    /// below `home`. Give a canonical `home`.
+    pub fn for_home(home: &Path) -> Self {
         Self {
             min_size: DEFAULT_MIN_SIZE,
-            skip,
+            skip: SKIP_BELOW_HOME.map(|rel| home.join(rel)).to_vec(),
             threads: 0,
             progress_interval: Duration::from_millis(100),
+        }
+    }
+}
+
+impl Default for DuplicateOptions {
+    /// [`for_home`](Self::for_home) with the home folder of the user. If the home folder is
+    /// not known, `skip` is empty.
+    fn default() -> Self {
+        match std::env::home_dir() {
+            Some(home) => Self::for_home(&home),
+            None => Self {
+                skip: Vec::new(),
+                ..Self::for_home(Path::new("/"))
+            },
         }
     }
 }
