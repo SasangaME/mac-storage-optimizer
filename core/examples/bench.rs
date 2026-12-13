@@ -1,8 +1,12 @@
 //! Measures the time and the memory of a scan, and compares them with the limits.
 //!
 //! ```sh
-//! cargo run --release -p mso-core --example bench -- [PATH] [--runs N] [--threads N]
+//! cargo run --release -p mso-core --example bench -- [PATH] [--runs N] [--threads N] [--duplicates]
 //! ```
+//!
+//! After each scan, the tool also runs the classifier and measures its time. With
+//! `--duplicates`, it also runs the duplicate finder and measures its time. The home folder
+//! of the user is the home folder for the rules.
 //!
 //! `PATH` is the home folder if not given. Each run is a full scan. The peak memory is the
 //! peak resident set size of the process over all runs. The index of a run is dropped
@@ -14,8 +18,10 @@
 
 use std::path::PathBuf;
 use std::process::ExitCode;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
+use mso_core::classifier::{ClassifyOptions, classify};
+use mso_core::duplicates::{DuplicateOptions, find_duplicates};
 use mso_core::index::EntryKind;
 use mso_core::scanner::{CancelToken, ScanOptions, scan};
 
@@ -30,6 +36,7 @@ fn main() -> ExitCode {
     let mut path = None;
     let mut runs = 3usize;
     let mut threads = 0usize;
+    let mut duplicates = false;
     let mut args = std::env::args().skip(1);
     while let Some(arg) = args.next() {
         let mut number = |name: &str| -> usize {
@@ -40,6 +47,7 @@ fn main() -> ExitCode {
         match arg.as_str() {
             "--runs" => runs = number("--runs").max(1),
             "--threads" => threads = number("--threads"),
+            "--duplicates" => duplicates = true,
             _ => path = Some(PathBuf::from(arg)),
         }
     }
@@ -64,9 +72,14 @@ fn main() -> ExitCode {
     );
     println!();
     println!(
-        "{:>4}  {:>10}  {:>10}  {:>9}  {:>8}  {:>9}",
-        "run", "files", "folders", "size GB", "issues", "time s"
+        "{:>4}  {:>10}  {:>10}  {:>9}  {:>8}  {:>9}  {:>11}  {:>6}  {:>9}",
+        "run", "files", "folders", "size GB", "issues", "time s", "classify ms", "items", "dups s"
     );
+    let classify_options = ClassifyOptions::default();
+    let dup_options = DuplicateOptions {
+        threads,
+        ..DuplicateOptions::default()
+    };
 
     let mut times = Vec::with_capacity(runs);
     let mut entries = 0usize;
@@ -84,13 +97,25 @@ fn main() -> ExitCode {
             .filter(|(_, e)| e.kind() == EntryKind::Dir)
             .count();
         entries = index.entry_count();
+
+        let started = Instant::now();
+        let items = classify(index, &classify_options);
+        let classify_time = started.elapsed();
+        let dups = duplicates.then(|| {
+            let d = find_duplicates(index, &dup_options, &CancelToken::new(), None);
+            format!("{:.2}", d.elapsed.as_secs_f64())
+        });
+
         println!(
-            "{run:>4}  {:>10}  {:>10}  {:>9.1}  {:>8}  {:>9.2}",
+            "{run:>4}  {:>10}  {:>10}  {:>9.1}  {:>8}  {:>9.2}  {:>11.1}  {:>6}  {:>9}",
             entries - dirs,
             dirs,
             index.total_size() as f64 / 1e9,
             result.issues.len(),
-            result.elapsed.as_secs_f64()
+            result.elapsed.as_secs_f64(),
+            classify_time.as_secs_f64() * 1e3,
+            items.len(),
+            dups.as_deref().unwrap_or("-")
         );
         times.push(result.elapsed);
     }

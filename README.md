@@ -38,6 +38,24 @@ The project is in early development. The documents below give the design. The co
    cargo test
    ```
 
+## Command-Line Tool
+
+The `cli` crate gives the command `mso`. Use it to test the core functions before the GUI is complete.
+
+- To show the largest files and folders in the home folder:
+
+  ```sh
+  cargo run --release -p mso-cli -- scan
+  ```
+
+- To show the items of each category, with the reason for each item:
+
+  ```sh
+  cargo run --release -p mso-cli -- review
+  ```
+
+- To also find duplicates, add `--duplicates`. To show all options, add `--help`.
+
 ## Documents
 
 | Document | Contents |
@@ -45,6 +63,6 @@ The project is in early development. The documents below give the design. The co
 | [Requirements](docs/requirements.md) | The purpose, scope, requirements, and open questions. |
 | [Architecture](docs/architecture.md) | The crates, modules, data flow, LLM backends, safety rules, and tests. |
 | [Milestones](docs/milestones.md) | The work in eight milestones. Each milestone has boxes to record the progress. |
-| [Benchmarks](docs/benchmarks.md) | The speed and the memory of the scanner, compared with NFR-2 and NFR-4. |
+| [Benchmarks](docs/benchmarks.md) | The speed and the memory of the scanner, the classifier, and the duplicate finder, compared with NFR-2 and NFR-4. |
 | [Architecture diagram](docs/images/architecture.svg) | A diagram of the layers and their connections. |
 | [UI mockup](docs/images/ui-mockup.svg) | The main window, with sample data. |
