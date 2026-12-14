@@ -6,5 +6,6 @@
 pub mod classifier;
 pub mod duplicates;
 pub mod index;
+pub mod protected;
 pub mod scanner;
 pub mod units;

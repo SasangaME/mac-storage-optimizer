@@ -12,6 +12,7 @@ blake3 = "1.8.9"
 crossbeam-channel = "0.5.17"
 libc = "0.2.191"
 thiserror = "2.0.21"
+unicode-normalization = "0.1.26"
 
 [dev-dependencies]
 tempfile = "3.27.0"
