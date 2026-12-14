@@ -8,7 +8,7 @@
 //! 2. `execute` (not yet written, M3 step 4) removes the items of a confirmed plan.
 //!
 //! Dry Run is only step 1. It never calls the code that removes, so it cannot change the disk.
-//! It does not write the removal log either.
+//! It does not write the removal log ([`log`]) either.
 //!
 //! # What `plan` refuses
 //!
@@ -35,6 +35,8 @@ use std::fs;
 use std::io;
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
+
+pub mod log;
 
 use crate::index::EntryKind;
 use crate::protected::{self, ProtectedPaths};

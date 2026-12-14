@@ -54,6 +54,18 @@ pub fn format_date(unix_secs: i64) -> String {
     format!("{y:04}-{m:02}-{d:02}")
 }
 
+/// A Unix time in seconds as a UTC time in RFC 3339 form, `YYYY-MM-DDTHH:MM:SSZ`.
+pub fn format_timestamp(unix_secs: i64) -> String {
+    let secs = unix_secs.rem_euclid(86_400);
+    format!(
+        "{}T{:02}:{:02}:{:02}Z",
+        format_date(unix_secs),
+        secs / 3600,
+        secs / 60 % 60,
+        secs % 60
+    )
+}
+
 /// Days since 1970-01-01 to a proleptic Gregorian (year, month, day).
 ///
 /// The algorithm is `civil_from_days` from Howard Hinnant, "chrono-Compatible Low-Level Date
@@ -120,5 +132,13 @@ mod tests {
         assert_eq!(format_date(1_709_251_199), "2024-02-29");
         assert_eq!(format_date(1_709_251_200), "2024-03-01");
         assert_eq!(format_date(1_798_761_599), "2026-12-31");
+    }
+
+    #[test]
+    fn timestamps() {
+        assert_eq!(format_timestamp(0), "1970-01-01T00:00:00Z");
+        assert_eq!(format_timestamp(-1), "1969-12-31T23:59:59Z");
+        assert_eq!(format_timestamp(1_798_761_599), "2026-12-31T23:59:59Z");
+        assert_eq!(format_timestamp(1_765_706_405), "2025-12-14T10:00:05Z");
     }
 }
