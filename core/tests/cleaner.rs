@@ -3,12 +3,11 @@
 
 mod common;
 
-use std::collections::BTreeMap;
 use std::fs;
-use std::os::unix::fs::{MetadataExt, symlink};
+use std::os::unix::fs::symlink;
 use std::path::{Path, PathBuf};
 
-use common::{Locked, MIB, is_root, temp, write_file};
+use common::{Locked, MIB, is_root, snapshot, temp, write_file};
 use mso_core::cleaner::{CleanRequest, CleanerOptions, Method, Plan, PlanRefusal, plan};
 use mso_core::index::EntryKind;
 use mso_core::scanner::CancelToken;
@@ -44,32 +43,6 @@ fn refusal<'a>(plan: &'a Plan, path: &Path) -> &'a PlanRefusal {
         .find(|(p, _)| p == path)
         .map(|(_, r)| r)
         .unwrap_or_else(|| panic!("{path:?} is not refused: {plan:#?}"))
-}
-
-/// Path, kind, length, mode, inode, and date of last change of everything below `root`.
-fn snapshot(root: &Path) -> BTreeMap<PathBuf, (bool, u64, u32, u64, i64, i64)> {
-    let mut out = BTreeMap::new();
-    let mut stack = vec![root.to_path_buf()];
-    while let Some(p) = stack.pop() {
-        let md = fs::symlink_metadata(&p).unwrap();
-        if md.is_dir() {
-            for e in fs::read_dir(&p).unwrap() {
-                stack.push(e.unwrap().path());
-            }
-        }
-        out.insert(
-            p,
-            (
-                md.is_dir(),
-                md.len(),
-                md.mode(),
-                md.ino(),
-                md.mtime(),
-                md.mtime_nsec(),
-            ),
-        );
-    }
-    out
 }
 
 #[test]

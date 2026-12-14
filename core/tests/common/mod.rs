@@ -2,8 +2,10 @@
 
 #![allow(dead_code)] // Each test file uses only some of the helpers.
 
+use std::collections::BTreeMap;
 use std::fs::{self, File};
 use std::io::Write;
+use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -80,4 +82,33 @@ impl Drop for Locked {
         use std::os::unix::fs::PermissionsExt;
         let _ = fs::set_permissions(&self.0, fs::Permissions::from_mode(0o755));
     }
+}
+
+/// The state of a folder tree, to show that an operation did not change the disk.
+pub type Snapshot = BTreeMap<PathBuf, (bool, u64, u32, u64, i64, i64)>;
+
+/// Path, kind, length, mode, inode, and date of last change of everything below `root`.
+pub fn snapshot(root: &Path) -> Snapshot {
+    let mut out = BTreeMap::new();
+    let mut stack = vec![root.to_path_buf()];
+    while let Some(p) = stack.pop() {
+        let md = fs::symlink_metadata(&p).unwrap();
+        if md.is_dir() {
+            for e in fs::read_dir(&p).unwrap() {
+                stack.push(e.unwrap().path());
+            }
+        }
+        out.insert(
+            p,
+            (
+                md.is_dir(),
+                md.len(),
+                md.mode(),
+                md.ino(),
+                md.mtime(),
+                md.mtime_nsec(),
+            ),
+        );
+    }
+    out
 }
