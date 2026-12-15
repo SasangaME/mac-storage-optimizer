@@ -7,6 +7,7 @@ pub mod classifier;
 pub mod cleaner;
 pub mod duplicates;
 pub mod index;
+pub mod permissions;
 pub mod protected;
 pub mod scanner;
 pub mod units;
