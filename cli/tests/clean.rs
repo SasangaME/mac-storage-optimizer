@@ -385,3 +385,105 @@ fn log_flag() {
     assert_eq!(fs::read_to_string(&log).unwrap().lines().count(), 1);
     assert!(!f.log().exists());
 }
+
+/// Path, kind, length, inode, and date of last change of everything below `root`.
+fn tree_state(root: &Path) -> Vec<(PathBuf, bool, u64, u64, i64, i64)> {
+    use std::os::unix::fs::MetadataExt;
+    let mut out = Vec::new();
+    let mut stack = vec![root.to_path_buf()];
+    while let Some(p) = stack.pop() {
+        let md = fs::symlink_metadata(&p).unwrap();
+        if md.is_dir() {
+            for e in fs::read_dir(&p).unwrap() {
+                stack.push(e.unwrap().path());
+            }
+        }
+        out.push((
+            p,
+            md.is_dir(),
+            md.len(),
+            md.ino(),
+            md.mtime(),
+            md.mtime_nsec(),
+        ));
+    }
+    out.sort();
+    out
+}
+
+/// M3 milestone test: Dry Run does not change the disk, through each command and each
+/// method, even when the answers "y" and "delete" are on stdin.
+#[test]
+fn dry_run_through_each_command_does_not_change_the_disk() {
+    let f = Fixture::new();
+    sample_home(&f);
+    let contents: Vec<u8> = (0..1_200_000u32).map(|i| (i % 251) as u8).collect();
+    f.file("photos/a.jpg", &contents);
+    f.file("photos/copy/a.jpg", &contents);
+    f.file("Downloads/Setup.dmg", &[3; 5000]);
+    f.file(".Trash/old.mov", &[1; 4000]);
+    let root = f.home.parent().unwrap().to_path_buf();
+    let before = tree_state(&root);
+
+    let home = s(&f.home).to_owned();
+    let cache = f.home.join("Library/Caches/com.example.app");
+    let all = [
+        "-c",
+        "large",
+        "-c",
+        "old",
+        "-c",
+        "duplicate",
+        "-c",
+        "cache",
+        "-c",
+        "developer",
+        "-c",
+        "installer",
+        "-c",
+        "device-backup",
+        "-c",
+        "log",
+        "-c",
+        "trash",
+        "--large-limit",
+        "1KB",
+        "--age",
+        "0d",
+    ];
+    let permanent = ["--permanent", "--allow-permanent"];
+    let runs: Vec<(&str, Vec<&str>)> = vec![
+        ("remove", vec![s(&cache), "--dry-run"]),
+        (
+            "remove",
+            [vec![s(&cache), "--dry-run"], permanent.to_vec()].concat(),
+        ),
+        (
+            "clean",
+            [vec![home.as_str(), "--dry-run"], all.to_vec()].concat(),
+        ),
+        (
+            "clean",
+            [
+                vec![home.as_str(), "--dry-run"],
+                all.to_vec(),
+                permanent.to_vec(),
+            ]
+            .concat(),
+        ),
+        ("empty-trash", vec!["--dry-run"]),
+    ];
+    for (command, args) in runs {
+        let out = f.run(command, &args, "y\ndelete\n");
+        assert!(out.status.success(), "{command} {args:?}: {}", stderr(&out));
+        let text = stdout(&out);
+        assert!(text.contains("Dry run. Nothing was changed."), "{text}");
+        assert!(
+            !text.contains("Total     0 files"),
+            "{command} {args:?}: {text}"
+        );
+        assert!(!stderr(&out).contains("[y/N]"), "no question in Dry Run");
+        assert_eq!(tree_state(&root), before, "{command} {args:?}");
+    }
+    assert!(!f.log().exists());
+}

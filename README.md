@@ -56,6 +56,26 @@ The `cli` crate gives the command `mso`. Use it to test the core functions befor
 
 - To also find duplicates, add `--duplicates`. To show all options, add `--help`.
 
+- To move files or folders to the Trash:
+
+  ```sh
+  cargo run --release -p mso-cli -- remove PATH...
+  ```
+
+- To move all items of one or more categories to the Trash, for example the caches:
+
+  ```sh
+  cargo run --release -p mso-cli -- clean --category cache
+  ```
+
+- To empty the Trash:
+
+  ```sh
+  cargo run --release -p mso-cli -- empty-trash
+  ```
+
+Each of these commands shows the items, the number of files, and the total size. It then asks you to confirm. To see the items and change nothing, add `--dry-run`. The commands never remove a protected path, for example `~/Documents` or `~/Library/Keychains`. Each removal is recorded in `~/Library/Application Support/MacStorageOptimizer/removals.jsonl`.
+
 ## Documents
 
 | Document | Contents |

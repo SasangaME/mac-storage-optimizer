@@ -14,8 +14,8 @@ A milestone is complete when all of its tasks and tests are complete. Then put a
 
 - [x] M1 — Core scanner and CLI (complete on 2026-12-02)
 - [x] M2 — Classification (complete on 2026-12-13)
-- [ ] M3 — Safe removal (next)
-- [ ] M4 — Permissions and settings
+- [x] M3 — Safe removal (complete on 2026-12-15)
+- [ ] M4 — Permissions and settings (next)
 - [ ] M5 — GUI
 - [ ] M6 — AI assistant
 - [ ] M7 — Cleanup agent
@@ -95,19 +95,51 @@ The app removes the files that the user selects. All removals go through one mod
 
 **Tasks:**
 
-- [ ] Move files to the Trash by default.
-- [ ] Make permanent removal available only if the user turns it on, and ask for a second confirmation.
-- [ ] Before each removal, ask the user to confirm. Show the number of files and the total size.
-- [ ] Apply the list of protected paths in the `core` crate.
-- [ ] Make a Dry Run mode that does not change the disk.
-- [ ] Record each removal in a local log.
-- [ ] After a removal, show the space that the user got back. Show each file that the app could not remove, with the reason.
-- [ ] Let the user empty the Trash.
+- [x] Move files to the Trash by default.
+- [x] Make permanent removal available only if the user turns it on, and ask for a second confirmation.
+- [x] Before each removal, ask the user to confirm. Show the number of files and the total size.
+- [x] Apply the list of protected paths in the `core` crate.
+- [x] Make a Dry Run mode that does not change the disk.
+- [x] Record each removal in a local log.
+- [x] After a removal, show the space that the user got back. Show each file that the app could not remove, with the reason.
+- [x] Let the user empty the Trash.
+
+**Decisions before this milestone:**
+
+- Does the second confirmation of a permanent removal also apply to "empty the Trash"? **Decided on 2026-12-14:** yes. Each permanent removal needs the second confirmation. "Empty the Trash" does not need the permanent-removal setting.
+- For the user folders, for example `~/Documents`, does the app protect only the folder, or also its contents? **Decided on 2026-12-15:** only the folder. The app protects all of the contents only for system data and app data, for example the keychains and the Photos library.
+
+Refer to section 7 of the requirements.
 
 **The milestone is complete when:**
 
-- [ ] Tests show that the app never removes a protected path, even if the user selects it.
-- [ ] Tests show that Dry Run mode does not change the disk.
+- [x] Tests show that the app never removes a protected path, even if the user selects it.
+- [x] Tests show that Dry Run mode does not change the disk.
+
+**Results:**
+
+- The `core` crate has the cleaner (`core::cleaner`) and the protected paths (`core::protected`). Refer to [architecture.md](architecture.md), sections 3.5 and 3.6.
+- A removal has two steps. `plan` reads the disk and gives the Dry Run result. `execute` removes the items after the user confirms. `execute` does the protected check again, and it does not remove an item that changed after the plan.
+- The cleaner moves items to the Trash with `NSFileManager`. It removes items permanently only with the setting and the second confirmation. It writes each item to the removal log (`removals.jsonl`).
+- The `cli` crate has three new commands:
+  - `mso remove PATH...` moves files and folders to the Trash.
+  - `mso clean --category NAME` scans, then removes all items of the categories.
+  - `mso empty-trash` removes the items in the Trash permanently.
+
+  Each command shows the plan, then asks for a confirmation. `--dry-run` shows the plan and changes nothing. `--permanent` removes permanently, with a second confirmation (the user types `delete`). Until M4 has the settings, permanent removal also needs the hidden option `--allow-permanent`.
+- The milestone tests are in `core/tests/milestone_m3.rs` (6 tests) and `cli/tests/clean.rs` (`dry_run_through_each_command_does_not_change_the_disk`). They try each protected rule in seven forms, with `plan` and with `execute`. To examine the tests, we changed the protected check two times on purpose: first without the tree rules, then without the case comparison. The milestone tests failed for each change.
+- The other tests are in `core/tests/protected.rs`, `cleaner.rs`, `removal_log.rs`, `execute.rs`, `permanent.rs`, `empty_trash.rs`, and `cli/tests/clean.rs`. All tests pass.
+
+**Known limits:**
+
+- A short time stays between the last check of an item and its removal. If a different program changes the item in this time, the cleaner does not find the change.
+- The cleaner does not find a change in the contents of a folder after the plan, if the folder itself is the same. The report gives the size from the plan.
+- `remove_dir_all` does not examine volumes. If a volume is mounted inside a folder after the plan, the cleaner does not find it.
+- A file with a hard link in two items is counted in each item. The total can be too large, but it is never too small.
+- If the app stops between a removal and its line in the log, that line is lost.
+- The app empties only the Trash of the home folder, not the `.Trashes` folders on other volumes. Without Full Disk Access, the app cannot read `~/.Trash`. M4 must tell the user about this.
+- The Finder command "Put Back" does not work for items that the app moved. The removal log keeps the old path and the Trash path, but the app cannot move an item back yet.
+- The tests use a temporary folder in place of the real Trash. Only one test uses the real Trash, and it is ignored by default. We ran it one time, and it passed.
 
 ### M4 — Permissions and settings
 
