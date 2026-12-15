@@ -276,6 +276,7 @@ fn a_protected_path_in_a_plan_made_by_hand_is_not_removed() {
         files: 2,
         bytes: 0,
         cancelled: false,
+        empty_trash: false,
     };
     let report = execute(
         &p,

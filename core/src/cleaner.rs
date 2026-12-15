@@ -55,6 +55,20 @@
 //! An item that fails does not stop the other items. The report gives each item that is not
 //! removed, with the reason (FR-36).
 //!
+//! # Empty the Trash (FR-18)
+//!
+//! [`empty_trash_plan`] makes a plan with each child of the Trash folder (`~/.Trash`) as an
+//! item, and [`Method::Permanent`]. The Trash folder itself stays (it is protected).
+//! The user asks for it directly, as in Finder, so it does not need the permanent-removal
+//! setting. It always needs the second confirmation ([`PermanentConfirmation`]).
+//!
+//! Because [`Plan`] is a public struct, `execute` does not trust [`Plan::empty_trash`]: in such
+//! a plan it removes only the direct children of [`CleanerOptions::trash_folder`].
+//!
+//! Without Full Disk Access, macOS does not let the app read `~/.Trash`. The plan is then empty,
+//! and the Trash folder is in [`Plan::refused`] with the error. M3 empties only the Trash of the
+//! home folder, not the `.Trashes` folders on other volumes.
+//!
 //! # Permanent removal
 //!
 //! A file, a symbolic link, or another entry is removed with `unlink`: a symbolic link is
@@ -104,17 +118,20 @@ pub struct CleanerOptions {
     pub log_path: PathBuf,
     /// Permanent removal is turned on in the settings (FR-31).
     pub allow_permanent: bool,
+    /// The Trash folder that [`empty_trash_plan`] empties. Default `~/.Trash`.
+    pub trash_folder: PathBuf,
 }
 
 impl CleanerOptions {
     /// The defaults for `home`: the built-in protected paths, the log in
-    /// `~/Library/Application Support/MacStorageOptimizer/removals.jsonl`, and no permanent
-    /// removal. Tests give a temporary folder as `home`.
+    /// `~/Library/Application Support/MacStorageOptimizer/removals.jsonl`, no permanent
+    /// removal, and the Trash folder `~/.Trash`. Tests give a temporary folder as `home`.
     pub fn for_home(home: &Path) -> Self {
         Self {
             protected: ProtectedPaths::for_home(home),
             log_path: home.join("Library/Application Support/MacStorageOptimizer/removals.jsonl"),
             allow_permanent: false,
+            trash_folder: home.join(".Trash"),
         }
     }
 }
@@ -169,6 +186,9 @@ pub struct Plan {
     pub bytes: u64,
     /// The plan was stopped with the cancel token. It is not complete, and `execute` refuses it.
     pub cancelled: bool,
+    /// The plan empties the Trash ([`empty_trash_plan`]). It does not need the
+    /// permanent-removal setting, and `execute` removes only children of the Trash folder.
+    pub empty_trash: bool,
 }
 
 /// Makes the plan for `request`. Reads the disk, never changes it (FR-34).
@@ -181,6 +201,7 @@ pub fn plan(request: &CleanRequest, options: &CleanerOptions, cancel: &CancelTok
         files: 0,
         bytes: 0,
         cancelled: false,
+        empty_trash: false,
     };
 
     // 1. The protected check and `lstat` for each path. Remove duplicate paths.
@@ -279,6 +300,41 @@ pub fn plan(request: &CleanRequest, options: &CleanerOptions, cancel: &CancelTok
     plan
 }
 
+/// Makes the plan to empty the Trash (FR-18): each child of [`CleanerOptions::trash_folder`],
+/// removed permanently. Reads the disk, never changes it.
+pub fn empty_trash_plan(options: &CleanerOptions, cancel: &CancelToken) -> Plan {
+    let folder = &options.trash_folder;
+    let (paths, refusal) = match fs::read_dir(folder) {
+        Ok(entries) => {
+            let mut paths = Vec::new();
+            let mut error = None;
+            for entry in entries {
+                match entry {
+                    Ok(e) => paths.push(e.path()),
+                    Err(e) => error = Some(e),
+                }
+            }
+            (paths, error)
+        }
+        // No Trash folder: nothing to empty.
+        Err(e) if e.kind() == io::ErrorKind::NotFound => (Vec::new(), None),
+        // Usually: no Full Disk Access.
+        Err(e) => (Vec::new(), Some(e)),
+    };
+    let request = CleanRequest {
+        paths,
+        method: Method::Permanent,
+    };
+    let mut result = plan(&request, options, cancel);
+    if let Some(e) = refusal {
+        result
+            .refused
+            .push((folder.clone(), PlanRefusal::Unreadable(e)));
+    }
+    result.empty_trash = true;
+    result
+}
+
 /// The first parent folder of `path` whose device and inode are in `ids`.
 fn ancestor_in(path: &Path, ids: &HashSet<(u64, u64)>) -> Option<PathBuf> {
     path.ancestors().skip(1).find_map(|p| {
@@ -370,6 +426,8 @@ pub enum CleanIssue {
     PartlyRemoved { error: io::Error, bytes_left: u64 },
     #[error("cannot read the item: {0}")]
     Unreadable(io::Error),
+    #[error("not removed: the item is not in the Trash folder")]
+    NotInTrash,
     #[error("not removed: the removal was stopped")]
     Cancelled,
     #[error("not removed: the removal log cannot be written")]
@@ -435,7 +493,7 @@ pub fn execute(
         });
     }
     if plan.method == Method::Permanent {
-        if !options.allow_permanent {
+        if !options.allow_permanent && !plan.empty_trash {
             return Err(CleanError::PermanentNotAllowed);
         }
         match permanent {
@@ -479,13 +537,21 @@ pub fn execute(
             });
         }
 
-        let result = check_item(item, options).and_then(|()| match plan.method {
-            Method::Trash => trash
-                .move_to_trash(&item.path)
-                .map(Some)
-                .map_err(CleanIssue::Trash),
-            Method::Permanent => remove_permanently(item).map(|()| None),
-        });
+        let result = check_item(item, options)
+            .and_then(|()| {
+                if plan.empty_trash {
+                    check_in_trash(item, options)
+                } else {
+                    Ok(())
+                }
+            })
+            .and_then(|()| match plan.method {
+                Method::Trash => trash
+                    .move_to_trash(&item.path)
+                    .map(Some)
+                    .map_err(CleanIssue::Trash),
+                Method::Permanent => remove_permanently(item).map(|()| None),
+            });
         let log_result = match &result {
             Ok(trash_path) => LogResult::Removed {
                 trash_path: trash_path.clone(),
@@ -550,6 +616,16 @@ fn check_item(item: &PlannedItem, options: &CleanerOptions) -> Result<(), CleanI
         return Err(CleanIssue::ChangedSincePlan);
     }
     Ok(())
+}
+
+/// For a plan that empties the Trash: the item must be a direct child of the Trash folder.
+fn check_in_trash(item: &PlannedItem, options: &CleanerOptions) -> Result<(), CleanIssue> {
+    let trash = fs::canonicalize(&options.trash_folder).map_err(CleanIssue::Unreadable)?;
+    if item.path.parent() == Some(trash.as_path()) {
+        Ok(())
+    } else {
+        Err(CleanIssue::NotInTrash)
+    }
 }
 
 /// Removes one item permanently. The caller did [`check_item`] just before.
