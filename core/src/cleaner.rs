@@ -36,7 +36,9 @@
 //!
 //! - the plan was cancelled, so it is not complete;
 //! - the confirmation does not agree with the number of files and bytes of the plan (FR-32);
-//! - the method is [`Method::Permanent`] (M3 step 5 adds it; until then it is always refused);
+//! - the method is [`Method::Permanent`], and permanent removal is not turned on in the
+//!   settings, or the caller gives no [`PermanentConfirmation`] (FR-31). The second
+//!   confirmation is always necessary for a permanent removal;
 //! - the removal log cannot be opened (FR-35).
 //!
 //! Then, for each item in sequence:
@@ -47,11 +49,18 @@
 //! 3. It reads the item again with `lstat`. If the device, the inode, or the kind is different
 //!    from the plan, it does not remove the item. Thus a file that is changed into a symbolic
 //!    link after the plan is not removed.
-//! 4. It moves the item to the Trash (FR-30).
+//! 4. It moves the item to the Trash (FR-30), or removes it permanently (FR-31).
 //! 5. It writes one line to the removal log (FR-35). If the log cannot be written, it stops.
 //!
 //! An item that fails does not stop the other items. The report gives each item that is not
 //! removed, with the reason (FR-36).
+//!
+//! # Permanent removal
+//!
+//! A file, a symbolic link, or another entry is removed with `unlink`: a symbolic link is
+//! removed, not its target. A folder is removed with [`fs::remove_dir_all`], which does not
+//! follow symbolic links inside the folder. If it stops at an error, the folder is partly
+//! removed: the report gives the error and the space that is still used.
 
 use std::collections::HashSet;
 use std::fs;
@@ -299,6 +308,26 @@ pub struct Confirmation {
     pub bytes: u64,
 }
 
+/// The second confirmation of a permanent removal (FR-31). The front end asks the user a
+/// second time, then makes it with [`Plan::confirm_permanent`]. It is necessary for each
+/// permanent removal, and no setting can turn it off.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PermanentConfirmation {
+    files: u64,
+    bytes: u64,
+}
+
+impl Plan {
+    /// The second confirmation for this plan. Call it only after the user confirmed the
+    /// permanent removal a second time.
+    pub fn confirm_permanent(&self) -> PermanentConfirmation {
+        PermanentConfirmation {
+            files: self.files,
+            bytes: self.bytes,
+        }
+    }
+}
+
 /// Why [`execute`] did not start. Nothing on the disk is changed.
 #[derive(Debug, thiserror::Error)]
 pub enum CleanError {
@@ -314,8 +343,12 @@ pub enum CleanError {
         given_files: u64,
         given_bytes: u64,
     },
-    #[error("permanent removal is not allowed")]
+    #[error("permanent removal is not turned on in the settings")]
     PermanentNotAllowed,
+    #[error("permanent removal needs a second confirmation")]
+    NoSecondConfirmation,
+    #[error("the second confirmation is for a different plan")]
+    WrongSecondConfirmation,
     #[error("cannot open the removal log: {0}")]
     Log(io::Error),
 }
@@ -331,6 +364,10 @@ pub enum CleanIssue {
     ChangedSincePlan,
     #[error("cannot move the item to the Trash: {0}")]
     Trash(io::Error),
+    #[error("cannot remove the item: {0}")]
+    Remove(io::Error),
+    #[error("the folder is partly removed ({bytes_left} bytes are left): {error}")]
+    PartlyRemoved { error: io::Error, bytes_left: u64 },
     #[error("cannot read the item: {0}")]
     Unreadable(io::Error),
     #[error("not removed: the removal was stopped")]
@@ -364,8 +401,8 @@ pub struct CleanReport {
     pub removed: Vec<RemovedItem>,
     /// Each item that is not removed, with the reason.
     pub failed: Vec<(PathBuf, CleanIssue)>,
-    /// The space that the user got back now. 0 for the Trash: the space comes back when the
-    /// user empties the Trash.
+    /// The space that the user got back now, from permanent removals, partly removed folders
+    /// included. 0 for the Trash: the space comes back when the user empties the Trash.
     pub bytes_freed: u64,
     /// The space of the items that are now in the Trash.
     pub bytes_in_trash: u64,
@@ -380,6 +417,7 @@ pub struct CleanReport {
 pub fn execute(
     plan: &Plan,
     confirm: Confirmation,
+    permanent: Option<PermanentConfirmation>,
     options: &CleanerOptions,
     trash: &dyn Trash,
     cancel: &CancelToken,
@@ -397,7 +435,16 @@ pub fn execute(
         });
     }
     if plan.method == Method::Permanent {
-        return Err(CleanError::PermanentNotAllowed);
+        if !options.allow_permanent {
+            return Err(CleanError::PermanentNotAllowed);
+        }
+        match permanent {
+            None => return Err(CleanError::NoSecondConfirmation),
+            Some(p) if p != plan.confirm_permanent() => {
+                return Err(CleanError::WrongSecondConfirmation);
+            }
+            Some(_) => {}
+        }
     }
     let mut log = RemovalLog::open(&options.log_path).map_err(CleanError::Log)?;
 
@@ -432,11 +479,16 @@ pub fn execute(
             });
         }
 
-        let result = check_item(item, options)
-            .and_then(|()| trash.move_to_trash(&item.path).map_err(CleanIssue::Trash));
+        let result = check_item(item, options).and_then(|()| match plan.method {
+            Method::Trash => trash
+                .move_to_trash(&item.path)
+                .map(Some)
+                .map_err(CleanIssue::Trash),
+            Method::Permanent => remove_permanently(item).map(|()| None),
+        });
         let log_result = match &result {
             Ok(trash_path) => LogResult::Removed {
-                trash_path: Some(trash_path.clone()),
+                trash_path: trash_path.clone(),
             },
             Err(issue) => LogResult::Failed {
                 error: issue.to_string(),
@@ -455,15 +507,26 @@ pub fn execute(
         }
         match result {
             Ok(trash_path) => {
-                report.bytes_in_trash = report.bytes_in_trash.saturating_add(item.bytes);
+                match trash_path {
+                    Some(_) => {
+                        report.bytes_in_trash = report.bytes_in_trash.saturating_add(item.bytes);
+                    }
+                    None => report.bytes_freed = report.bytes_freed.saturating_add(item.bytes),
+                }
                 report.removed.push(RemovedItem {
                     path: item.path.clone(),
-                    trash_path: Some(trash_path),
+                    trash_path,
                     files: item.files,
                     bytes: item.bytes,
                 });
             }
-            Err(issue) => report.failed.push((item.path.clone(), issue)),
+            Err(issue) => {
+                if let CleanIssue::PartlyRemoved { bytes_left, .. } = issue {
+                    let freed = item.bytes.saturating_sub(bytes_left);
+                    report.bytes_freed = report.bytes_freed.saturating_add(freed);
+                }
+                report.failed.push((item.path.clone(), issue));
+            }
         }
     }
     Ok(report)
@@ -487,6 +550,34 @@ fn check_item(item: &PlannedItem, options: &CleanerOptions) -> Result<(), CleanI
         return Err(CleanIssue::ChangedSincePlan);
     }
     Ok(())
+}
+
+/// Removes one item permanently. The caller did [`check_item`] just before.
+fn remove_permanently(item: &PlannedItem) -> Result<(), CleanIssue> {
+    if item.kind != EntryKind::Dir {
+        return fs::remove_file(&item.path).map_err(CleanIssue::Remove);
+    }
+    match fs::remove_dir_all(&item.path) {
+        Ok(()) => Ok(()),
+        Err(error) => match fs::symlink_metadata(&item.path) {
+            // Nothing is left: a different program removed the rest.
+            Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
+            _ => Err(CleanIssue::PartlyRemoved {
+                error,
+                bytes_left: bytes_left(&item.path),
+            }),
+        },
+    }
+}
+
+/// The space that is still used below `path`, after a folder was partly removed.
+fn bytes_left(path: &Path) -> u64 {
+    let options = ScanOptions {
+        one_volume: true,
+        ..ScanOptions::default()
+    };
+    scanner::scan(path, &options, &CancelToken::new(), None)
+        .map_or(0, |scan| scan.index.total_size())
 }
 
 fn now() -> i64 {

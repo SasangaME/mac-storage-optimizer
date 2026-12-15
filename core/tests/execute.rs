@@ -97,6 +97,7 @@ fn items_go_to_the_trash_and_the_log() {
     let report = execute(
         &p,
         confirm(&p),
+        None,
         &s.options,
         &s.trash,
         &CancelToken::new(),
@@ -144,6 +145,7 @@ fn a_name_that_is_already_in_the_trash_gets_a_number() {
     let report = execute(
         &p,
         confirm(&p),
+        None,
         &s.options,
         &s.trash,
         &CancelToken::new(),
@@ -180,7 +182,16 @@ fn a_wrong_confirmation_changes_nothing() {
         },
         Confirmation { files: 0, bytes: 0 },
     ] {
-        let err = execute(&p, wrong, &s.options, &s.trash, &CancelToken::new(), None).unwrap_err();
+        let err = execute(
+            &p,
+            wrong,
+            None,
+            &s.options,
+            &s.trash,
+            &CancelToken::new(),
+            None,
+        )
+        .unwrap_err();
         assert!(matches!(err, CleanError::Mismatch { .. }), "{err}");
     }
     assert_eq!(snapshot(s.root()), before);
@@ -201,6 +212,7 @@ fn a_cancelled_plan_is_refused() {
     let err = execute(
         &p,
         confirm(&p),
+        None,
         &s.options,
         &s.trash,
         &CancelToken::new(),
@@ -208,29 +220,6 @@ fn a_cancelled_plan_is_refused() {
     )
     .unwrap_err();
     assert!(matches!(err, CleanError::IncompletePlan));
-    assert!(s.path("Downloads/setup.dmg").exists());
-}
-
-#[test]
-fn permanent_removal_is_refused_for_now() {
-    let s = Setup::new();
-    let request = CleanRequest {
-        paths: vec![s.path("Downloads/setup.dmg")],
-        method: Method::Permanent,
-    };
-    let p = plan(&request, &s.options, &CancelToken::new());
-    let mut options = s.options.clone();
-    options.allow_permanent = true;
-    let err = execute(
-        &p,
-        confirm(&p),
-        &options,
-        &s.trash,
-        &CancelToken::new(),
-        None,
-    )
-    .unwrap_err();
-    assert!(matches!(err, CleanError::PermanentNotAllowed));
     assert!(s.path("Downloads/setup.dmg").exists());
 }
 
@@ -247,6 +236,7 @@ fn nothing_is_removed_if_the_log_cannot_be_opened() {
     let err = execute(
         &p,
         confirm(&p),
+        None,
         &options,
         &s.trash,
         &CancelToken::new(),
@@ -290,6 +280,7 @@ fn a_protected_path_in_a_plan_made_by_hand_is_not_removed() {
     let report = execute(
         &p,
         confirm(&p),
+        None,
         &s.options,
         &s.trash,
         &CancelToken::new(),
@@ -323,6 +314,7 @@ fn a_file_changed_into_a_link_after_the_plan_is_not_removed() {
     let report = execute(
         &p,
         confirm(&p),
+        None,
         &s.options,
         &s.trash,
         &CancelToken::new(),
@@ -350,6 +342,7 @@ fn a_file_replaced_by_a_different_file_is_not_removed() {
     let report = execute(
         &p,
         confirm(&p),
+        None,
         &s.options,
         &s.trash,
         &CancelToken::new(),
@@ -368,6 +361,7 @@ fn a_file_that_disappeared_is_reported_and_the_rest_continue() {
     let report = execute(
         &p,
         confirm(&p),
+        None,
         &s.options,
         &s.trash,
         &CancelToken::new(),
@@ -414,6 +408,7 @@ fn a_trash_error_is_reported_and_the_rest_continue() {
     let report = execute(
         &p,
         confirm(&p),
+        None,
         &s.options,
         &trash,
         &CancelToken::new(),
@@ -444,7 +439,7 @@ fn cancel_stops_between_items() {
         cancel_after_first: Some(&cancel),
         moves: Cell::new(0),
     };
-    let report = execute(&p, confirm(&p), &s.options, &trash, &cancel, None).unwrap();
+    let report = execute(&p, confirm(&p), None, &s.options, &trash, &cancel, None).unwrap();
     assert!(report.cancelled);
     assert_eq!(trash.moves.get(), 1);
     assert_eq!(report.removed.len(), 1);
@@ -469,6 +464,7 @@ fn a_symbolic_link_is_moved_not_its_target() {
     let report = execute(
         &p,
         confirm(&p),
+        None,
         &s.options,
         &s.trash,
         &CancelToken::new(),
